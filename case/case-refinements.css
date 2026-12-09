@@ -1,0 +1,158 @@
+.case .story-header nav {
+  display: flex;
+  min-width: 0;
+  gap: clamp(.7rem, 1.3vw, 1.4rem);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.case .story-header nav button {
+  appearance: none;
+  flex: none;
+  padding: .65rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: .82rem;
+  font-weight: 400;
+  line-height: 1.2;
+  opacity: .8;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.case .story-header nav button:is(:hover,.is-active,[aria-current="true"]) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .33em;
+  opacity: 1;
+}
+@media (max-width: 720px) {
+  .case .story-header { gap: .7rem; }
+  .case .story-header nav button { font-size: .72rem; }
+}
+.goal-editorial .r-phone { isolation: isolate; }
+.goal-editorial .r-phone .case-screen {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 430px;
+  height: 932px;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+}
+.goal-editorial .r-phone .case-screen > .fa-node {
+  width: 430px !important;
+  height: 932px !important;
+  border-radius: 0 !important;
+}
+.goal-editorial .r-phone .case-screen img { user-select: none; }
+#goal-hierarchy .is-flat .r-layer-phones .r-phone { aspect-ratio: 430 / 932; }
+.case.echo-story .bi-table { height: clamp(330px, 35vw, 510px); }
+@media (max-width: 650px) {
+  .case.echo-story .bi-table { height: 380px; }
+}
+
+/* Place the exported score card in the gap between the tabs and history. */
+.studio-stage [data-node-id="156:12994"] > [data-node-id="151:6643"] {
+  position: absolute;
+  inset: 103px 24px auto;
+  height: 122px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.studio-stage [data-node-id="156:12994"] > [data-node-id="151:6805"] {
+  display: none;
+}
+.studio-stage [data-node-id="156:12994"] > [data-node-id="156:13080"] {
+  top: 795px !important;
+}
+
+.goal-editorial .r-insight-tabs {
+  gap: clamp(.65rem, 3vw, 1.75rem);
+}
+.goal-editorial .r-insight-tabs button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  padding: .7rem .05rem;
+  color: #c7c7c1;
+  cursor: pointer;
+  min-height: 44px;
+}
+.goal-editorial .r-insight-tabs button:is(:hover,[aria-selected="true"]) {
+  color: #fff;
+}
+.goal-editorial .r-insight-tabs button[aria-selected="true"] {
+  border-bottom-color: #d6f76a;
+}
+.goal-editorial .r-insight-tabs button:focus-visible {
+  outline-offset: 3px;
+}
+
+.case.echo-story .motion-echo button.sos-hold {
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  clip-path: circle(50%);
+  background-clip: padding-box;
+  box-shadow: none;
+}
+.case.echo-story .motion-echo button.sos-hold:focus-visible {
+  box-shadow: inset 0 0 0 3px #e3d9bf;
+  outline: none;
+}
+
+/* Keep native preview copy independent of the editorial paragraph spacing. */
+.goal-editorial .case-screen p {
+  margin: 0;
+}
+.goal-editorial .case-screen :is(
+  [data-node-id="156:14976"], [data-node-id="156:14978"],
+  [data-node-id="156:14923"], [data-node-id="156:14924"],
+  [data-node-id="156:14769"], [data-node-id="156:14774"],
+  [data-node-id="151:9648"], [data-node-id="156:15799"],
+  [data-node-id="156:15818"], [data-node-id="156:15819"], [data-node-id="156:15820"]
+) > p {
+  line-height: 1.25 !important;
+  translate: 0 2px;
+}
+.goal-editorial .case-screen [data-node-id="156:14705"] > p {
+  inset: 0 !important;
+  display: grid;
+  place-items: center;
+  line-height: 1.25 !important;
+}
+
+/* Both camera previews use the same screen ratio and outer corner mask. */
+.goal-editorial .r-phone[data-screen-open="156:13083"] {
+  overflow: hidden;
+}
+.goal-editorial .r-phone[data-screen-open="156:13083"] > .r-ppt-image {
+  object-fit: cover;
+}
+
+/* Camera preview: a rounded control sheet fades into the navigation area. */
+.camera-preview [data-node-id="151:18078"] {
+  inset: 64% 0 0 !important;
+  mask: none !important;
+  border-radius: 36px 36px 0 0;
+  background: linear-gradient(to bottom, #a98a69e8, #bcb6a9 27%, #f8f9f5 55%);
+}
+.camera-preview [data-node-id="151:18078"] > img {
+  display: none;
+}
+.camera-preview > [data-node-id="156:13092"] {
+  inset: auto 18px 18px !important;
+  width: auto !important;
+}
+.camera-preview [data-node-id="151:18031"] > img {
+  display: none;
+}
+.camera-preview [data-node-id="151:18031"] {
+  background: linear-gradient(#18201888, transparent 29%);
+}

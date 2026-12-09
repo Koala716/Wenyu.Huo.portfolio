@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目详情 — Lisa Hu</title>
+<link rel="stylesheet" href="stories.css">
+<link rel="stylesheet" href="case-extra.css">
+<link rel="stylesheet" href="motion-labs.css">
+<link rel="stylesheet" href="app-studio.css">
+<link rel="stylesheet" href="app-fonts.css">
+<link rel="stylesheet" href="project-directions.css">
+<link rel="stylesheet" href="goal-case.css">
+<link rel="stylesheet" href="build-it.css">
+<link rel="stylesheet" href="echo-editorial.css">
+<link rel="stylesheet" href="case-refinements.css">
+
+<style>
+body{margin:0;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #0071e3;outline-offset:3px}
+#case{box-sizing:border-box}
+#image-dialog{max-width:min(92vw,1200px);max-height:92svh;padding:1rem;border:0;z-index:100}
+#image-dialog img{display:block;max-width:100%;max-height:79svh;object-fit:contain}
+#image-dialog::backdrop{background:#0009}
+#image-dialog button{display:block;margin:0 0 .75rem auto}
+</style>
+<script defer src="vendor/matter.min.js"></script>
+<script type="module" src="case-entry.js"></script>
+</head>
+<body class="in-case">
+<main id="case" class="case story-case" aria-label="项目详情"></main>
+<dialog id="image-dialog"><button type="button">关闭</button><img id="zoom-image" alt="设计稿放大预览"></dialog>
+<noscript><p><a href="../#projects">返回项目集</a></p></noscript>
+</body>
+</html>
