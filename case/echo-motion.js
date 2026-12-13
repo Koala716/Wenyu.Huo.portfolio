@@ -45,7 +45,7 @@ export function animateEcho(board,old,changed,origin){
   board.style.transformOrigin=origin.map(x=>x*100+'%').join(' ');
   board.animate([{scale:'.94',opacity:.5},{}],{duration:310,easing:ease});
  }
- const cards=board.querySelectorAll(':scope > [data-name]:not([data-name="Rectangle"]):not([data-name="Main navigation"]):not([data-name="Ellipse"]), [data-app-action^="select-"], .app-native-list button');
+ const cards=board.querySelectorAll(':scope > [data-name]:not([data-name="Rectangle"]):not([data-name="Main navigation"]):not([data-name="Ellipse"]), [data-app-action^="select-"], .eh-row, .app-native-list button');
  let index=0;
  for(const card of cards){
   if(card.offsetHeight<36)continue;
