@@ -1,5 +1,5 @@
 import {echoEnglish} from './echo-english.js';
-import {historyMarkup} from './echo-history.js';
+import {historyMarkup,eventIcon} from './echo-history.js';
 const pages={'33:207':'Home overview','33:54':'Sign in demo','33:83':'Discover a sensor','33:122':'Pair and name','33:166':'Open and close test','36:20':'Opening detected','36:61':'Test complete','33:269':'My devices','33:329':'Sensor controls','36:102':'Device offline','36:147':'Door open','36:258':'Monitoring paused','36:303':'Sensitivity','33:374':'Notifications','33:433':'Personal space','33:499':'SOS settings','33:552':'Silent SOS','36:192':'Hold to confirm','36:225':'Demo request recorded','33:585':'Event history','33:626':'Breathing guide','36:348':'Exhale rhythm'};
 const controls=new Set(['33:329','36:102','36:147','36:258','36:303']);
 const stamp=()=>new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
@@ -44,9 +44,19 @@ export function createEchoApp(){
   if(page==='33:374'){
    for(const [id,f] of [['33:389','All'],['33:391','Unread'],['33:393','Resolved']]){bind(api,id,'notifications-'+f,f+' notifications');const e=api.one(id);if(e)e.style.outline=notificationFilter===f?'2px solid #251b3b':'none'}
    for(const id of ['33:397','33:404','33:411'])api.one(id)?.remove();
-   const list=document.createElement('div');list.className='app-native-list';list.style.cssText='position:absolute;left:24px;top:320px;width:382px;height:435px;overflow:auto';
-   const events=data.events.filter(e=>notificationFilter==='All'||(notificationFilter==='Resolved'?e.read:!e.read));
-   list.innerHTML=events.length?events.map(e=>'<button type="button" data-app-action="event-'+data.events.indexOf(e)+'"><b>'+api.escape(e.text)+'</b><small>'+api.escape(e.device)+' · '+api.escape(e.time)+'</small></button>').join(''):'<p>No notifications in this view.</p>';api.stage.firstElementChild.append(list);
+   api.text('33:392','Unread '+data.events.filter(e=>!e.read).length);
+   const list=document.createElement('div');
+   list.className='echo-notifications';
+   const rows=data.events.map((e,i)=>{
+    if(notificationFilter!=='All' && (notificationFilter==='Resolved')!==!!e.read)return '';
+    return `<button type="button" class="eh-row" data-app-action="event-${i}">
+     ${eventIcon(e)}
+     <span class="eh-detail"><strong>${api.escape(e.text)}</strong><span>${api.escape(e.device)}</span></span>
+     <time>${api.escape(e.time)}</time>
+    </button>`;
+   }).join('');
+   list.innerHTML=rows||'<div class="eh-empty">No notifications in this view.</div>';
+   api.stage.firstElementChild.append(list);
   }
   if(page==='33:122'){
    api.input('33:151',{name:'device-name',label:'Device name',value:draft.name,width:'275px'});

@@ -13,13 +13,17 @@ const paths={
 };
 const icon=name=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 
-function eventRow(e){
+export function eventIcon(e){
  const offline=/offline|disconnected/i.test(e.text);
  const symbol=e.type==='SOS'?'sos':offline?'signal':e.type==='Settings'?'settings':
   e.type!=='Door / window'?'check':/window/i.test(e.device)?'window':'door';
  const tone=symbol==='sos'?'rose':offline?'gray':symbol==='settings'?'purple':/opened/i.test(e.text)?'amber':'green';
+ return `<span class="eh-icon ${tone}">${icon(symbol)}</span>`;
+}
+
+function eventRow(e){
  return `<article class="eh-row">
-  <div class="eh-icon ${tone}">${icon(symbol)}</div>
+  ${eventIcon(e)}
   <div class="eh-detail"><strong>${esc(e.text)}</strong><span>${esc(e.device)} · ${esc(e.type)}</span></div>
   <time>${esc(e.time)}</time>
  </article>`;
