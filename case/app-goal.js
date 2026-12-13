@@ -13,7 +13,7 @@ const time=()=>new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-d
 const aliases={'156:14479':'156:14528','156:14577':'156:14528','156:14626':'156:14528','156:13963':TRAIN,'156:17279':PREP,'156:17413':TRAIN,'156:17426':'156:14528','156:17397':PAUSE,'156:17235':'156:16871','156:14553':'156:14919','156:13338':HOME,'156:14699':PROFILE};
 export function createGoalApp(){
  const data={weight:70,minutes:40,plan:'上肢力量训练',meals:[],training:[],previous:null,weights:[]};
- let runNotes=[];
+ let runNotes=[],agentOrigin=SPORT;
  let draftWeight=70,food={meal:'早餐',chicken:1,rice:1,veg:0,kind:'croissant'},editRecord=null,source='camera',seconds=0,count=3,remaining=0,phase='ready',savedRun=null,replayPosition=0,coach='float',reason='时间不足',previewMinutes=30,duplicate=false,manual='鸡胸肉',manualGrams=150,foodFailed=false,photoChoice=0,voice=null,lastTick=performance.now();
  const name=id=>labels[id]||'GOAL';
  const next=id=>({
@@ -31,11 +31,10 @@ export function createGoalApp(){
   const input=document.createElement('input');input.type='number';input.min='0';input.max='1000';input.step='10';input.value=value;input.dataset.edit=field;input.setAttribute('aria-label',label);input.className='app-native-control';input.style.width='110px';text.append(input);parent.append(text);
  }
  function showTrainingHistory(api){
-  const root=api.stage.firstElementChild;
-  for(const el of root.children){const top=parseFloat(el.style.top);if(top>=578&&top<840){el.hidden=true;el.style.display='none'}}
-  const list=document.createElement('div');list.className='app-native-list';list.style.cssText='position:absolute;left:24px;top:575px;width:382px;height:252px;overflow:auto';
+  const list=api.stage.querySelector('.gp-list');
+  api.stage.querySelector('[data-section="2"]').click();
+  list.classList.add('gp-history');
   list.innerHTML=data.training.length?data.training.map(r=>'<button type="button" data-app-action="run-'+r.id+'"><b>'+api.escape(r.plan)+' · '+r.seconds+' 秒</b><small>'+api.escape((r.notes||[]).join(' · '))+'</small><small>'+api.escape(r.date)+' '+api.escape(r.time)+' · 查看回放</small></button>').join(''):'<p>还没有已保存的训练。完成跟练后，记录会出现在这里。</p>';
-  root.append(list);
  }
  const bind=(api,id,op,label)=>api.bind(api.one(id),op,label);
  function bindText(api,text,op){for(const p of api.stage.querySelectorAll('p'))if(p.textContent.replace(/→/g,'').trim()===text.replace(/→/g,'').trim()){api.bind(p.closest('button')||p,op,text)}}
@@ -119,8 +118,8 @@ export function createGoalApp(){
    for(const b of root.querySelectorAll('button'))api.bind(b,b.textContent.includes('饮食')||b.ariaLabel==='饮食推荐'?'diet':b.textContent.includes('18:')?'prepare':b.dataset.name?.includes('AI')?'agent':'sport',b.textContent||b.dataset.name);
   }
   if(['156:14528','156:17634','156:14787','156:14919','156:15050'].includes(page)){
-   bindText(api,'×','sport');
-   api.bind(root.querySelector('[data-name="点击背景关闭"]'),'sport','关闭');
+   bindText(api,'×','agent-close');
+   api.bind(root.querySelector('[data-name="点击背景关闭"]'),'agent-close','关闭');
    bindLabels({'有 30 分钟':'preview-30','只有 15 分钟':'preview-15','再告诉小GO一点吧…':'agent-time','再告诉小GO你的想法…':'agent-time'});
   }else{
    for(const e of root.querySelectorAll('button'))if(e.textContent.trim()==='×')api.bind(e,'dismiss-ai','隐藏小 GO');
@@ -321,12 +320,15 @@ export function createGoalApp(){
  function action(op,api){
   if(op==='video-info')return api.note('未录制个人视频','跟练使用动作示意，未调用摄像头，也没有可删除的视频。','可返回训练总结或保存记录。');
   if(op==='record-meal')return go('156:16832',api,'记录一餐','选择拍照、相册或手动记录。');
+  if(op==='agent-close')return go(api.current()==='156:15050'?SPORT:agentOrigin,api);
+  if(op==='agent')agentOrigin=api.current();
   if(op==='agent')return go('156:14528',api,'小 GO 对话','先选择想调整的条件。');
   if(op==='dismiss-ai'){
+   const floating=api.stage.querySelector('.go-float');if(floating)floating.hidden=true;
    for(const e of api.stage.querySelectorAll('[data-name*="AI悬浮"],[data-name="可隐藏AI"],[data-name="打开AI"],[data-app-action="dismiss-ai"]'))e.hidden=true;
    addToolbar(api,'显示小 GO','restore-ai');return
   }
-  if(op==='restore-ai')return api.render();
+  if(op==='restore-ai'){api.stage.querySelector('.go-float').hidden=false;return}
   if(op==='preview-15'||op==='preview-30'){previewMinutes=Number(op.slice(8));return action('preview',api)}
   if(op==='replay')return go(REPLAY,api,'训练回放','查看本次动作和时长。');
   if(op==='settings'){go('20:1201',api,'个性设置','调整本机演示的录像、计次与动效偏好。');return;}
@@ -417,7 +419,7 @@ export function createGoalApp(){
   if(dest==='156:13451'){action('save-food',api);return true}
   if(dest==='156:13687'){action('save-weight',api);return true}
   if(dest==='156:15050'){action('apply-plan',api);return true}
-  if(dest==='156:14528'||['156:14479','156:14577','156:14626'].includes(dest)){go('156:14528',api,'打开小 GO','原计划在确认建议前保持当前值。');return true}
+  if(dest==='156:14528'||['156:14479','156:14577','156:14626'].includes(dest)){agentOrigin=api.current();go('156:14528',api,'打开小 GO','原计划在确认建议前保持当前值。');return true}
   if(dest==='156:17106'){action('record-detail',api);return true}
   if(dest==='156:17091'){action('food-history',api);return true}
   if(dest==='156:16944'){action('save-draft',api);return true}

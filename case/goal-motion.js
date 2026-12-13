@@ -1,3 +1,4 @@
+import {prepareGoalBoard} from './goal-profile.js';
 // The exported frames contain both legacy and nested copies of the tab bar.
 const tabs = [
  ['首页','home','M3 10.5 12 3l9 7.5V21H3Z M9 21v-8h6v8'],
@@ -7,8 +8,9 @@ const tabs = [
 const cameraPages = new Set(['13083','13105','13391','16900','16956','16975','13451','17267']);
 const profilePages = new Set(['15796','13687','17091','17106','17120','17136']);
 const spring = 'cubic-bezier(.22,.78,.26,1)';
-export function dressGoal(stage,id,from,animate){
+export function dressGoal(stage,id,from,animate,data,api){
  const board=stage.firstElementChild;
+ prepareGoalBoard(board,id,data,api);
  // Training exports use a nameless Frame with three text glyphs.
  const trainingBar=[...board.querySelectorAll('[data-name="Frame"]')].find(el=>el.textContent.trim()==='⌂◎♙');
  const legacy=trainingBar||board.querySelector('[data-name="底部导航"]');
@@ -42,7 +44,7 @@ export function dressGoal(stage,id,from,animate){
  if(!animate)return;
  // Move the content in small, coordinated bands; leave phone chrome stationary.
  for(const node of board.children){
-  if(node.style.opacity==='0'||node.matches('.goal-tabs,[data-name*="Status"],[data-name*="手势条"],[data-name*="状态栏"]'))continue;
+  if(node.style.opacity==='0'||node.matches('.go-float,.goal-tabs,[data-name*="Status"],[data-name*="手势条"],[data-name*="状态栏"]'))continue;
   const top=parseFloat(node.style.top)||0;
   const sheet=/浮层面板|弹窗|success-badge/.test(node.dataset.name||'');
   node.animate([{opacity:0,translate:sheet?'0 18px':'0 7px',scale:sheet?'.96':'1'},

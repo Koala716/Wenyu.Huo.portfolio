@@ -61,7 +61,7 @@ export function mountAppStudio(host,key){
   model.decorate(current,api);
   if(!echo){
    section.classList.toggle('quiet',reducedMotion());
-   dressGoal(stage,current,slot==null?null:Number(slot),changed&&!reducedMotion());
+   dressGoal(stage,current,slot==null?null:Number(slot),changed&&!reducedMotion(),model.data,api);
   }
   for(const button of stage.querySelectorAll('button'))if(!button.dataset.appAction&&!button.dataset.destination&&!button.dataset.hold){button.disabled=true;button.tabIndex=-1}
   section.querySelector('.studio-page').textContent=model.name(current);
@@ -70,7 +70,7 @@ export function mountAppStudio(host,key){
   lastRendered=current;
  }
  stage.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('button,[role=button]');if(!b||b.closest('.app-transition-old,.goal-tabs')||b.dataset.hold||reducedMotion())return;
+  const b=e.target.closest('button,[role=button]');if(!b||b.closest('.app-transition-old,.goal-tabs,.go-float')||b.dataset.hold||reducedMotion())return;
   const ripple=document.createElement('i');ripple.className='app-press-ripple';const rect=b.getBoundingClientRect();
   ripple.style.left=((e.clientX-rect.left)*b.offsetWidth/rect.width)+'px';ripple.style.top=((e.clientY-rect.top)*b.offsetHeight/rect.height)+'px';b.append(ripple);
   ripple.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:.4},{transform:'translate(-50%,-50%) scale(4)',opacity:0}],{duration:550,easing:'ease-out'}).finished.then(()=>ripple.remove()).catch(()=>ripple.remove());
