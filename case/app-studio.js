@@ -1,3 +1,4 @@
+import {dressGoal} from './goal-motion.js';
 import {localizeEcho} from './echo-english.js';
 import {createEchoApp} from './app-echo.js';
 import {createGoalApp} from './app-goal.js';
@@ -17,7 +18,7 @@ export function mountAppStudio(host,key){
  const note=(title,body,next,record=true)=>{
   section.querySelector('.studio-page').textContent=model?.name(current)||'';
   section.querySelector('.studio-live h3').textContent=title;section.querySelector('.studio-live p').textContent=body;section.querySelector('.studio-next').textContent=next?'接下来 · '+next:'';
-  if(record&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const live=section.querySelector('.studio-live');live.animate([{opacity:.65,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.15,.8,.2,1)'})}
+  if(record&&!reducedMotion()){const live=section.querySelector('.studio-live');live.animate([{opacity:.65,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.15,.8,.2,1)'})}
   if(record){journal.unshift({title,body});journal=journal.slice(0,40);section.querySelector('.studio-journal ol').innerHTML=journal.map(e=>`<li><b>${escapeText(e.title)}</b><p>${escapeText(e.body)}</p></li>`).join('')}
  };
  function cancel(){clearTimeout(job);job=null}
@@ -43,8 +44,10 @@ export function mountAppStudio(host,key){
   addCleanup(fn){resources.push(fn)},
   operation(op,el){return model.action(op,api,el)}
  };
+ function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused')||model?.data?.settings?.reduced}
  function render(){
-  const previous=stage.firstElementChild?.cloneNode(true),changed=lastRendered&&lastRendered!==current;
+  const slot=stage.querySelector('.goal-tabs')?.dataset.slot;
+  const previous=echo&&stage.firstElementChild?.cloneNode(true),changed=lastRendered&&lastRendered!==current;
   clearTimeout(transitionTimer);
   stage.querySelector('.app-transition-old')?.remove();
   resources.forEach(f=>f());resources=[];stage.innerHTML=screenMap[current];section.querySelector('.studio-phone').scrollTop=0;
@@ -55,9 +58,13 @@ export function mountAppStudio(host,key){
    const dest=routeMap[el.dataset.nodeId];if(dest){el.dataset.destination=dest;if(el.tagName!=='BUTTON'){el.setAttribute('role','button');el.tabIndex=0}el.setAttribute('aria-label',el.textContent.trim()||model.name(dest));}
   }
   model.decorate(current,api);
+  if(!echo){
+   section.classList.toggle('quiet',reducedMotion());
+   dressGoal(stage,current,slot==null?null:Number(slot),changed&&!reducedMotion());
+  }
   for(const button of stage.querySelectorAll('button'))if(!button.dataset.appAction&&!button.dataset.destination&&!button.dataset.hold){button.disabled=true;button.tabIndex=-1}
   section.querySelector('.studio-page').textContent=model.name(current);
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused')||model?.data?.settings?.reduced;
+  const reduced=reducedMotion();
   if(changed&&previous&&!reduced){
    previous.classList.add('app-transition-old');previous.inert=true;previous.setAttribute('aria-hidden','true');
    previous.querySelectorAll('[data-app-action],[data-destination],[data-hold]').forEach(e=>{delete e.dataset.appAction;delete e.dataset.destination;delete e.dataset.hold});
@@ -71,7 +78,7 @@ export function mountAppStudio(host,key){
   lastRendered=current;transitionDirection=1;
  }
  stage.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('button,[role=button]');if(!b||b.closest('.app-transition-old')||b.dataset.hold||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const b=e.target.closest('button,[role=button]');if(!b||b.closest('.app-transition-old,.goal-tabs')||b.dataset.hold||reducedMotion())return;
   const ripple=document.createElement('i');ripple.className='app-press-ripple';const rect=b.getBoundingClientRect();
   ripple.style.left=((e.clientX-rect.left)*b.offsetWidth/rect.width)+'px';ripple.style.top=((e.clientY-rect.top)*b.offsetHeight/rect.height)+'px';b.append(ripple);
   ripple.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:.4},{transform:'translate(-50%,-50%) scale(4)',opacity:0}],{duration:550,easing:'ease-out'}).finished.then(()=>ripple.remove()).catch(()=>ripple.remove());

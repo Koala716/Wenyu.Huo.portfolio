@@ -68,10 +68,24 @@
 .goal-studio [data-node-id="151:6643"] [data-node-id="151:6653"]{min-width:0}
 /* Camera artwork uses one bottom navigation and a single translucent control tray. */
 .goal-studio [data-node-id="156:13083"] :is([data-node-id="151:18060"],[data-node-id="151:18061"]){display:none!important}
-.goal-studio [data-node-id="156:13083"]>[data-node-id="151:18143"]{inset:auto!important;left:0!important;top:847px!important;width:430px;height:64px;background:none!important;filter:none!important}
-.goal-studio [data-node-id="151:18143"]>:not([data-node-id="156:13092"]){display:none!important}
-.goal-studio [data-node-id="156:13092"]{left:18px!important;width:394px!important}
 .goal-studio [data-node-id="151:18078"]{background:linear-gradient(#f8f9f51f,#f8f9f5c9 78%,#f8f9f5);border-radius:38px 38px 0 0;backdrop-filter:blur(18px);mask-image:none!important}
 .goal-studio [data-node-id="151:18078"]>img{display:none!important}
 .goal-studio [data-node-id="151:6643"] p{line-height:1.25!important}
 .goal-studio [data-node-id="151:6643"]>[data-node-id="151:6647"]{padding-bottom:0!important}
+
+.goal-studio .goal-tabs {
+ position:absolute;left:18px;top:847px;width:394px;height:64px;
+ display:flex;align-items:center;justify-content:center;border-radius:32px;
+ background:#252a23;box-shadow:0 5px 10px #1a241412;
+}
+.goal-tabs i {position:absolute;left:calc(12px + var(--slot)*115px);top:7px;width:140px;height:50px;border-radius:30px;background:#d9f76a;pointer-events:none}
+.goal-studio .goal-tabs button {position:relative;display:grid;place-items:center;width:115px;height:100%;padding:0;border:0;border-radius:32px;cursor:pointer;background:transparent;color:#94968c}
+.goal-studio .goal-tabs [aria-current] {color:#252a23}
+.goal-tabs svg {width:24px;height:24px;pointer-events:none}
+.goal-studio .app-press-ripple {background:radial-gradient(circle,#d9f76aaa,transparent 70%)}
+@media(prefers-reduced-motion:no-preference){
+ .goal-studio:not(.quiet) .goal-tabs button:active svg {scale:.88}
+ .goal-studio:not(.quiet) .goal-tabs svg {transition:scale .16s}
+ .goal-studio:not(.quiet) .goal-food-editor>*,.goal-studio:not(.quiet) .app-native-list {animation:goal-pop .32s cubic-bezier(.2,.8,.25,1.16)}
+}
+@keyframes goal-pop {from {opacity:0;translate:0 14px;scale:.98}}

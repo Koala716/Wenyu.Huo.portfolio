@@ -207,9 +207,7 @@ export function createGoalApp(){
    if(page==='156:16859'){bindText(api,'选择照片并上传','recognize');addToolbar(api,'选择照片并识别','recognize')}
    if(page==='156:16915'){addToolbar(api,'重新拍照','food-camera');addToolbar(api,'手动添加','manual-food')}
   }
-  if([HOME,SPORT,DIET,PROFILE,CAMERA,FOOD,FINAL,'156:13451'].includes(page)){
-   hit('首页','home',24,844,100,66);hit('拍照记录','food-camera',145,844,140,66);hit('个人主页','profile',300,844,100,66);
-  }
+
  }
  function editLatestFood(api){
   const root=api.stage.firstElementChild,backdrop=document.createElement('div');backdrop.className='goal-food-editor';backdrop.style.cssText='position:absolute;inset:0;z-index:50;background:#1116;display:flex;align-items:flex-end;color:#242721';
