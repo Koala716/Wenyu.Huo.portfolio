@@ -1,3 +1,4 @@
+import {dressGoal} from './goal-motion.js';
 import {historyMarkup} from './echo-history.js';
 const screens={
  echo:[
@@ -31,6 +32,7 @@ export function mountProjectDirection(host,key){
    card.innerHTML=`<div class="overview-phone"><div class="overview-native studio-stage" aria-hidden="true" inert>${key==='echo'&&id==='33:585'?historyMarkup():data[id]}</div></div><div class="overview-caption"><b>${title}</b><span>${description}</span></div>`;
    deck.append(card);
    const stage=card.querySelector('.overview-native'),phone=card.querySelector('.overview-phone');
+   if(key==='goal') dressGoal(stage,id,null,false);
    const observer=new ResizeObserver(()=>stage.style.transform='scale('+phone.clientWidth/430+')');observer.observe(phone);observers.push(observer);
    const enter=()=>{const target=host.querySelector('#'+key+'-app');target.dispatchEvent(new CustomEvent('app-open-screen',{detail:{id,title}}));host.scrollTo({top:host.scrollTop+target.getBoundingClientRect().top-host.getBoundingClientRect().top-72,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
    card.addEventListener('click',enter,{signal});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}},{signal});

@@ -1,3 +1,4 @@
+import {dressGoal} from './goal-motion.js';
 import { mountGoalCase } from './goal-case.js';
 import { mountCase } from './case-studies.js';
 import { addCaseDepth } from './case-extra.js';
@@ -95,6 +96,7 @@ async function upgradePhoneScreens() {
     preview.inert = true;
     preview.setAttribute('aria-hidden', 'true');
     preview.append(template.content);
+    if(key==='goal') dressGoal(preview,phone.dataset.screenOpen,null,false);
     preview.style.transform = 'scale(' + phone.clientWidth / 430 + ',' + phone.clientHeight / 932 + ')';
     phone.replaceChildren(preview);
     resize.observe(phone);

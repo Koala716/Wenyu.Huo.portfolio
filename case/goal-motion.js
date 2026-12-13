@@ -9,10 +9,12 @@ const profilePages = new Set(['15796','13687','17091','17106','17120','17136']);
 const spring = 'cubic-bezier(.22,.78,.26,1)';
 export function dressGoal(stage,id,from,animate){
  const board=stage.firstElementChild;
- const legacy=board.querySelector('[data-name="底部导航"]');
+ // Training exports use a nameless Frame with three text glyphs.
+ const trainingBar=[...board.querySelectorAll('[data-name="Frame"]')].find(el=>el.textContent.trim()==='⌂◎♙');
+ const legacy=trainingBar||board.querySelector('[data-name="底部导航"]');
  if(legacy){
   const page=id.split(':')[1];
-  const slot=cameraPages.has(page)?1:profilePages.has(page)?2:0;
+  const slot=trainingBar||cameraPages.has(page)?1:profilePages.has(page)?2:0;
   const bar=document.createElement('nav');
   bar.className='goal-tabs';
   bar.ariaLabel='GOAL 底部导航';
