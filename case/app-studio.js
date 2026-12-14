@@ -1,9 +1,9 @@
 import {cameraView,switchesCamera} from './goal-camera.js';
-import {openGoalSheet} from './goal-sheet.js?v=1214d';
+import {openGoalSheet} from './goal-sheet.js?v=1214e';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js?v=1214d';
-import {createEchoApp} from './app-echo.js?v=1214d';
-import {createGoalApp} from './app-goal.js?v=1214d';
+import {dressGoal} from './goal-motion.js?v=1214e';
+import {createEchoApp} from './app-echo.js?v=1214e';
+import {createGoalApp} from './app-goal.js?v=1214e';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -100,8 +100,9 @@ export function mountAppStudio(host,key){
  const ro=new ResizeObserver(resize);ro.observe(section.querySelector('.studio-phone'));
  loadDesigns().then(([s,r])=>{if(!active)return;screenMap=s;routeMap=r;model=echo?createEchoApp():createGoalApp();try{const saved=JSON.parse(localStorage.getItem('lisa-interactive-'+key));if(saved?.version===1)model.restore?.(saved.data)}catch{}current=model.home;render();resize();const scenarios=section.querySelector('.studio-scenarios>div');for(const [label,dest]of model.scenarios){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{model.scenario(dest,api);};scenarios.append(b)}note(...model.welcome);
    const demo=new URLSearchParams(location.search).get('demo');
-   if(demo===(echo?'sos':'assistant')||(!echo&&demo==='camera')){
+   if(demo===(echo?'sos':'assistant')||(!echo&&['camera','day'].includes(demo))){
     if(echo)model.navigate('33:552',api);
+    else if(demo==='day')api.go(model.home);
     else if(demo==='camera')model.navigate('156:13083',api);
     else api.go('156:15796');
     requestAnimationFrame(()=>section.querySelector('.studio-phone').scrollIntoView({block:'center',behavior:'instant'}));
