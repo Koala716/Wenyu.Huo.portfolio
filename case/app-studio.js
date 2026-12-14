@@ -1,8 +1,9 @@
-import {openGoalSheet} from './goal-sheet.js?v=1214c';
+import {cameraView,switchesCamera} from './goal-camera.js';
+import {openGoalSheet} from './goal-sheet.js?v=1214d';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js?v=1214c';
-import {createEchoApp} from './app-echo.js?v=1214c';
-import {createGoalApp} from './app-goal.js?v=1214c';
+import {dressGoal} from './goal-motion.js?v=1214d';
+import {createEchoApp} from './app-echo.js?v=1214d';
+import {createGoalApp} from './app-goal.js?v=1214d';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -55,7 +56,7 @@ export function mountAppStudio(host,key){
  function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused')||model?.data?.settings?.reduced}
  function render(){
   const slot=stage.querySelector('.goal-tabs')?.dataset.slot;
-  const previous=echo&&stage.firstElementChild,changed=lastRendered&&lastRendered!==current;
+  const previous=stage.firstElementChild,changed=lastRendered&&lastRendered!==current;
 
   const origin=echo&&echoOrigin(previous);
   resources.forEach(f=>f());resources=[];stage.innerHTML=screenMap[current];section.querySelector('.studio-phone').scrollTop=0;
@@ -68,7 +69,8 @@ export function mountAppStudio(host,key){
   model.decorate(current,api);
   if(!echo){
    section.classList.toggle('quiet',reducedMotion());
-   dressGoal(stage,current,slot==null?null:Number(slot),changed&&!reducedMotion(),model.data,api);
+   dressGoal(stage,current,slot==null?null:Number(slot),changed&&!switchesCamera(lastRendered,current)&&!reducedMotion(),model.data,api);
+   cameraView(stage.firstElementChild,current,previous,lastRendered,screenMap["156:13083"],api,reducedMotion());
   }
   for(const button of stage.querySelectorAll('button'))if(!button.dataset.appAction&&!button.dataset.destination&&!button.dataset.hold){button.disabled=true;button.tabIndex=-1}
   section.querySelector('.studio-page').textContent=model.name(current);
@@ -83,7 +85,7 @@ export function mountAppStudio(host,key){
   ripple.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:.4},{transform:'translate(-50%,-50%) scale(4)',opacity:0}],{duration:550,easing:'ease-out'}).finished.then(()=>ripple.remove()).catch(()=>ripple.remove());
  },{signal});
  stage.addEventListener('click',e=>{
-  const el=e.target.closest('[data-app-action],[data-destination]');if(!el||el.disabled)return;
+  const el=e.target.closest('[data-app-action],[data-destination]');if(!el||el.disabled||el.matches('.goal-mode [aria-pressed=true]'))return;
   if(el.dataset.appAction){api.operation(el.dataset.appAction,el);return}
   const dest=el.dataset.destination,handled=model.navigate?.(dest,api,el);
   if(handled)return;if(screenMap[dest]){api.go(dest);note('打开'+model.name(dest),'点击后进入对应的设计状态页。',model.next(dest))}else model.fallback(dest,api,el);
@@ -98,8 +100,9 @@ export function mountAppStudio(host,key){
  const ro=new ResizeObserver(resize);ro.observe(section.querySelector('.studio-phone'));
  loadDesigns().then(([s,r])=>{if(!active)return;screenMap=s;routeMap=r;model=echo?createEchoApp():createGoalApp();try{const saved=JSON.parse(localStorage.getItem('lisa-interactive-'+key));if(saved?.version===1)model.restore?.(saved.data)}catch{}current=model.home;render();resize();const scenarios=section.querySelector('.studio-scenarios>div');for(const [label,dest]of model.scenarios){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{model.scenario(dest,api);};scenarios.append(b)}note(...model.welcome);
    const demo=new URLSearchParams(location.search).get('demo');
-   if(demo===(echo?'sos':'assistant')){
+   if(demo===(echo?'sos':'assistant')||(!echo&&demo==='camera')){
     if(echo)model.navigate('33:552',api);
+    else if(demo==='camera')model.navigate('156:13083',api);
     else api.go('156:15796');
     requestAnimationFrame(()=>section.querySelector('.studio-phone').scrollIntoView({block:'center',behavior:'instant'}));
    }

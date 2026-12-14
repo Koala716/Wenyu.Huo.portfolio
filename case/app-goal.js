@@ -363,7 +363,13 @@ export function createGoalApp(){
   if(op==='preview'){go('156:14919',api,'先预览调整结果','建议将 '+data.minutes+' 分钟调整为 '+previewMinutes+' 分钟。确认后才替换首页。');return}
   if(op==='apply-plan'){data.previous={minutes:data.minutes,plan:data.plan};data.minutes=previewMinutes;data.plan=previewMinutes===10?'宿舍徒手活动':'上肢力量训练';api.persist();go('156:15050',api,'新计划已应用','当前训练改为 '+data.minutes+' 分钟，运动计划页同步更新。');return}
   if(op==='prepare')return prepare(api);
-  if(op==='count-3'||op==='count-10'){count=op==='count-3'?3:10;go(count===3?PREP:'156:13513',api,'倒计时设为 '+count+' 秒','开始训练前会预留这段准备时间。');return}
+  if(op==='count-3'||op==='count-10'){count=op==='count-3'?3:10;
+   const timer=api.stage.querySelector('.run-timer');
+   if(timer){
+    for(const b of timer.children)b.setAttribute('aria-pressed',String(b.dataset.appAction===op));
+    api.note('倒计时设为 '+count+' 秒','开始训练前会预留这段准备时间。','点击快门开始跟练。');return
+   }
+   go(count===3?PREP:'156:13513',api,'倒计时设为 '+count+' 秒','开始训练前会预留这段准备时间。');return}
   if(op==='manual-training'){return api.note('已选择教练与手动记录','动作识别不可用时仍可跟随示范，完成后核对实际时长。','点击开始跟练。')}
   if(op==='start-training'){
    seconds=0;savedRun=null;runNotes=[];remaining=count;phase='count';lastTick=performance.now();api.go(TRAIN);drawTraining(api);api.note('准备倒计时 '+count+' 秒','本次跟练压缩为 12 秒演示，便于走完暂停、结束和保存流程。','倒计时结束后开始；可从返回按钮取消。');api.delay(()=>tick(api),1000);return
@@ -391,7 +397,7 @@ export function createGoalApp(){
   if(op==='flash'||op==='flip'){
    const frame=api.stage.firstElementChild;
    const on=frame.classList.toggle('goal-'+op);
-   api.note(op==='flash'?'闪光灯预览':'镜头预览',on?'已开启样片效果。':'已恢复原样片。','点击拍照识别。');return
+   api.note(op==='flash'?'闪光灯预览':'镜头预览',on?'已开启样片效果。':'已恢复原样片。',frame.classList.contains('run-camera')?'点击快门开始跟练。':'点击拍照识别。');return
   }
   if(op==='food-camera'){foodFailed=false;if(food.kind!=='croissant')food={meal:'早餐',chicken:1,rice:1,veg:0,kind:'croissant'};go(CAMERA,api,'打开饮食取景','相机画面用于本地样片演示，可通过旁边的条件按钮测试成功和失败。');return}
   if(op==='food-album'){food={meal:'早餐',chicken:1,rice:1,veg:0,kind:'croissant'};source='album';go('156:16859',api,'从相册选择','确认样片后将进入同一识别与核对流程。');return}

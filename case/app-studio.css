@@ -187,3 +187,25 @@
  body:not(.motion-paused) .echo-studio .app-hold-target:not(.is-holding)::before{animation:echo-sos-rest 3.2s ease-in-out infinite}
 }
 @keyframes echo-sos-rest{0%,100%{opacity:.08;scale:.98}50%{opacity:.52;scale:1.09}}
+
+/* Full-height sports camera, sharing the food viewfinder artwork. */
+.goal-studio .run-camera{background:#36505b!important;overflow:hidden}
+.run-camera .run-photo,.run-shade,.run-outgoing{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.run-shade{background:linear-gradient(#091a2477,transparent 26%,transparent 56%,#08110895 91%,#10160ec2)}
+.run-camera.goal-flip .run-photo{scale:-1 1}
+.run-camera.goal-flash .run-photo{filter:brightness(1.27)}
+.run-camera [data-name="Framing-corners"]{transform:translateY(22px) scaleY(1.26);transform-origin:center;mask:none!important;filter:drop-shadow(0 1px 3px #0003)}
+.goal-studio .run-camera .run-control{position:absolute;border:none;padding:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.goal-studio .run-camera .run-settings{background:#f8f9f5;color:#252a23}
+.goal-studio .run-camera .run-album{background:center/cover url(assets/goal-running.webp);box-shadow:0 0 0 2px #fff9}
+.run-labels{position:absolute;top:811px;left:5px;width:420px;display:grid;grid-template-columns:repeat(3,1fr);color:white;text-align:center;font:500 12px/16px system-ui;text-shadow:0 1px 4px #000}
+.run-labels span:nth-child(2){translate:0 14px}
+.run-timer{position:absolute;top:659px;left:149px;width:132px;background:#182019a8;backdrop-filter:blur(12px);display:flex;border-radius:25px;padding:4px;box-sizing:border-box}
+.run-timer button{flex:1;background:none;color:white;font:500 14px system-ui;border:none;cursor:pointer;height:32px;border-radius:20px}
+.run-timer [aria-pressed=true]{background:#d9f76a;color:#252a23}
+.run-home{position:absolute;left:160px;bottom:10px;width:110px;height:4px;border-radius:4px;background:#fff}
+.run-outgoing{z-index:2;overflow:hidden}
+.run-camera .goal-tabs{z-index:3}
+@property --camera-offset{syntax:'<length>';inherits:true;initial-value:0px}
+.goal-mode.cam-swap::before{content:"";position:absolute;inset:5px auto 5px 8px;width:80px;border-radius:20px;background:#d9f76a;translate:var(--camera-offset) 0}
+.goal-mode.cam-swap button[aria-pressed]{background:transparent;position:relative;transition:color .25s}
