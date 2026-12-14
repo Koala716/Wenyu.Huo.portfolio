@@ -1,4 +1,4 @@
-import {echoEnglish} from './echo-english.js';
+import {echoEnglish} from './echo-english.js?v=1214c';
 import {historyMarkup,eventIcon} from './echo-history.js';
 const pages={'33:207':'Home overview','33:54':'Sign in demo','33:83':'Discover a sensor','33:122':'Pair and name','33:166':'Open and close test','36:20':'Opening detected','36:61':'Test complete','33:269':'My devices','33:329':'Sensor controls','36:102':'Device offline','36:147':'Door open','36:258':'Monitoring paused','36:303':'Sensitivity','33:374':'Notifications','33:433':'Personal space','33:499':'SOS settings','33:552':'Silent SOS','36:192':'Hold to confirm','36:225':'Demo request recorded','33:585':'Event history','33:626':'Breathing guide','36:348':'Exhale rhythm'};
 const controls=new Set(['33:329','36:102','36:147','36:258','36:303']);
@@ -143,7 +143,7 @@ export function createEchoApp(){
   if(dest==='33:626'){pulse=0;go(dest,api,'Breathing started','Inhale for four seconds and exhale for six. Text and ring follow the rhythm.');breathing=true;tickBreath(api);return true}
   return false;
  }
- function tickBreath(api){if(!breathing)return;const phase=pulse++%10;const words=[...api.stage.querySelectorAll('p')];const heading=words.find(p=>/Breathe in|Breathe out|Inhale|Exhale/.test(p.textContent));if(heading)heading.textContent=(phase<4?'Breathe in · ':'Breathe out · ')+(phase<4?4-phase:10-phase);for(const e of api.stage.querySelectorAll('[data-name="Ellipse"]'))if(e.offsetWidth>120){e.style.transform='scale('+(phase<4?.78+phase*.07:1.06-(phase-4)*.0467)+')';e.style.transition=matchMedia('(prefers-reduced-motion:reduce)').matches?'none':'transform .9s linear'}api.delay(()=>tickBreath(api),1000)}
+ function tickBreath(api){if(!breathing)return;const phase=pulse++%10;const words=[...api.stage.querySelectorAll('p')];const heading=words.find(p=>/Breathe in|Breathe out|Inhale|Exhale|吸气|呼气/.test(p.textContent));if(heading)heading.textContent=(phase<4?'Breathe in · ':'Breathe out · ')+(phase<4?4-phase:10-phase);for(const e of api.stage.querySelectorAll('[data-name="Ellipse"]'))if(e.offsetWidth>120){e.style.transform='scale('+(phase<4?.78+phase*.07:1.06-(phase-4)*.0467)+')';e.style.transition=matchMedia('(prefers-reduced-motion:reduce)').matches?'none':'transform .9s linear'}api.delay(()=>tickBreath(api),1000)}
  function hold(e,api){
   const el=e.target.closest?.('[data-hold]');if(!el||confirmed)return;
   if(e.type==='keydown'&&![' ','Enter'].includes(e.key)||e.type==='keyup'&&![' ','Enter'].includes(e.key))return;
