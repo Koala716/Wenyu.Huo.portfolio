@@ -345,7 +345,17 @@ export function createGoalApp(){
   if(op==='sport'){go(SPORT,api,'查看运动计划','展示当前已确认的训练内容。');return}
   if(op==='diet'){go(DIET,api,'查看饮食推荐','可从拍摄、相册和手动输入进入一餐记录。');return}
   if(op==='reason-time'||op==='reason-equipment'||op==='reason-rest'){
-   reason=op==='reason-time'?'时间不足':op==='reason-equipment'?'器械有限':'动作不适';previewMinutes=op==='reason-rest'?10:30;go(op==='reason-time'?'156:14787':'156:17634',api,'提交限制 · '+reason,'原计划仍在首页，接下来先生成一份预览。');return
+   reason=op==='reason-time'?'时间不足':op==='reason-equipment'?'器械有限':'动作不适';previewMinutes=op==='reason-rest'?10:30;if(op!=='reason-time'&&api.stage.querySelector('.go-dialog')){
+    const dialog=api.stage.querySelector('.go-dialog');
+    dialog.querySelector('[data-name="用户消息"] p').textContent='调整今天的训练 · '+reason;
+    const reply=dialog.querySelectorAll('[data-name="AI回复"] p');
+    reply[0].textContent='小 GO · '+reason;
+    reply[1].textContent=op==='reason-rest'?'先暂停不舒服的动作。可以预览 10 分钟轻量活动，或关闭窗口保留原计划。':'可以减少器械训练的组数。先查看 30 分钟的调整方案，确认后再应用。';
+    dialog.querySelector('[data-app-action="preview"] p').textContent='预览 '+previewMinutes+' 分钟方案 →';
+    api.note('调整条件 · '+reason,'原计划尚未更改。','预览后再决定是否应用。');
+    return;
+   }
+   go(op==='reason-time'?'156:14787':'156:17634',api,'提交限制 · '+reason,'原计划仍在首页，接下来先生成一份预览。');return
   }
   if(op==='agent-time'){go('156:14787',api,'补充今天可用时间','选择今天可以投入的时间。');return}
   if(op==='time-10'||op==='time-30'){previewMinutes=op==='time-10'?10:30;return api.note('可用时间设为 '+previewMinutes+' 分钟','现在只记录限制条件，首页计划尚未改变。','点击生成预览或就练30分钟。')}

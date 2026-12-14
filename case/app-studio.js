@@ -1,9 +1,9 @@
-import {openGoalSheet} from './goal-sheet.js';
+import {openGoalSheet} from './goal-sheet.js?v=1214b';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js';
+import {dressGoal} from './goal-motion.js?v=1214b';
 import {localizeEcho} from './echo-english.js';
-import {createEchoApp} from './app-echo.js';
-import {createGoalApp} from './app-goal.js';
+import {createEchoApp} from './app-echo.js?v=1214b';
+import {createGoalApp} from './app-goal.js?v=1214b';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -98,7 +98,14 @@ export function mountAppStudio(host,key){
  section.querySelector('[data-tool=zoom]').onclick=e=>{const large=section.classList.toggle('studio-enlarged');e.currentTarget.textContent=large?'恢复展示尺寸':'放大界面';e.currentTarget.setAttribute('aria-pressed',large);resize();note(large?'界面已放大':'恢复展示尺寸','调整显示尺寸后，当前 App 页面与数据继续保留。','继续操作手机里的控件。')};
  function resize(){const phone=section.querySelector('.studio-phone');stage.style.transform='scale('+phone.clientWidth/430+')'}
  const ro=new ResizeObserver(resize);ro.observe(section.querySelector('.studio-phone'));
- loadDesigns().then(([s,r])=>{if(!active)return;screenMap=s;routeMap=r;model=echo?createEchoApp():createGoalApp();try{const saved=JSON.parse(localStorage.getItem('lisa-interactive-'+key));if(saved?.version===1)model.restore?.(saved.data)}catch{}current=model.home;render();resize();const scenarios=section.querySelector('.studio-scenarios>div');for(const [label,dest]of model.scenarios){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{model.scenario(dest,api);};scenarios.append(b)}note(...model.welcome);})
+ loadDesigns().then(([s,r])=>{if(!active)return;screenMap=s;routeMap=r;model=echo?createEchoApp():createGoalApp();try{const saved=JSON.parse(localStorage.getItem('lisa-interactive-'+key));if(saved?.version===1)model.restore?.(saved.data)}catch{}current=model.home;render();resize();const scenarios=section.querySelector('.studio-scenarios>div');for(const [label,dest]of model.scenarios){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{model.scenario(dest,api);};scenarios.append(b)}note(...model.welcome);
+   const demo=new URLSearchParams(location.search).get('demo');
+   if(demo===(echo?'sos':'assistant')){
+    if(echo)model.navigate('33:552',api);
+    else api.go('156:15796');
+    requestAnimationFrame(()=>section.querySelector('.studio-phone').scrollIntoView({block:'center',behavior:'instant'}));
+   }
+  })
  .catch(()=>{if(active){stage.innerHTML='<div class="studio-loading">App 素材暂未载入，请重新进入项目。</div>';note('素材加载中断','请返回作品集，再进入当前项目重试。','重新进入项目。')}});
  section.addEventListener('app-open-screen',e=>{if(!model)return;const {id,title}=e.detail;if(model.navigate?.(id,api))return;if(api.go(id))note('体验'+title,'从界面导览进入当前任务，已确认的数据继续共享。',model.next(id));},{signal});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)model?.pause?.(api)},{signal});
