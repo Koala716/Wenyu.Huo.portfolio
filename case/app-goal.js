@@ -1,4 +1,4 @@
-import {dayLayout,plans,meals} from './goal-day.js';
+import {dayLayout,plans,meals,stages} from './goal-day.js?v=1214f';
 const HOME='156:14702',SPORT='156:12876',DIET='156:12994',PROFILE='156:15796',FOOD='156:13105',EDIT='156:13391',FINAL='156:16956',CAMERA='156:13083',PREP='156:13165',TRAIN='156:13201',PAUSE='156:13233',REPLAY='156:13269';
 const labels={
  '20:1201':'个性设置',[HOME]:'首页',[SPORT]:'运动计划',[DIET]:'饮食推荐',[PROFILE]:'个人主页',[CAMERA]:'饮食取景',[FOOD]:'识别结果',[EDIT]:'编辑餐食',[FINAL]:'核对餐食',
@@ -303,7 +303,7 @@ export function createGoalApp(){
  function drawBody(api,t,replay=false){
   let figure=api.stage.querySelector('.app-train-figure');if(!figure){figure=document.createElement('div');figure.className='app-train-figure';figure.setAttribute('role','img');figure.setAttribute('aria-label','随时间变化的划船动作示意');api.stage.firstElementChild.append(figure)}
   figure.style.top=replay?'300px':'290px';
-  if(activePlan){
+  if(activePlan&&activePlan[1]!=='上肢力量训练'){
    const segment=Math.min(2,Math.floor(t/4));
    figure.ariaLabel=activePlan[4][segment];
    if(!figure.firstChild)figure.innerHTML='<div class="gd-trainer"><small></small><b></b><progress max="12"></progress></div>';
@@ -347,7 +347,7 @@ export function createGoalApp(){
    return;
   }
   if(op==='log-menu'){food.meal=meals[day.meal][0];return action('record-meal',api)}
-  if(op==='train-plan'){activePlan=day.plan?plans[day.plan]:null;return prepare(api)}
+  if(op==='train-plan'){activePlan=stages(data.minutes)[day.plan];return prepare(api)}
 
   if(op==='video-info')return api.note('未录制个人视频','跟练使用动作示意，未调用摄像头，也没有可删除的视频。','可返回训练总结或保存记录。');
   if(op==='record-meal')return go('156:16832',api,'记录一餐','选择拍照、相册或手动记录。');
@@ -371,7 +371,7 @@ export function createGoalApp(){
   if(op==='profile'){go(PROFILE,api,'返回个人概览','显示当前身体数据与计划状态。');return}
   if(op==='weight'){go('156:13351',api,'更新身体数据','拨动表盘预览当前体重，确认后写入本机记录。');return}
   if(op.startsWith('meal-record-')){editRecord=op.slice(12);return action('record-detail',api)}
-  if(op.startsWith('run-')){const r=data.training.find(r=>r.id===op.slice(4));if(!r)return;activePlan=plans.slice(1).find(v=>v[1]===r.plan)||null;seconds=r.seconds;runNotes=[...(r.notes||[])];savedRun=r.id;replayPosition=0;phase='ended';go(REPLAY,api,'打开历史训练回放',r.date+' '+r.time+' · '+r.plan+'，累计 '+r.seconds+' 秒。');return}
+  if(op.startsWith('run-')){const r=data.training.find(r=>r.id===op.slice(4));if(!r)return;activePlan=stages(r.duration||40).find(v=>v[1]===r.plan)||null;seconds=r.seconds;runNotes=[...(r.notes||[])];savedRun=r.id;replayPosition=0;phase='ended';go(REPLAY,api,'打开历史训练回放',r.date+' '+r.time+' · '+r.plan+'，累计 '+r.seconds+' 秒。');return}
 
   if(op==='sport'){go(SPORT,api,'查看运动计划','展示当前已确认的训练内容。');return}
   if(op==='diet'){go(DIET,api,'查看饮食推荐','可从拍摄、相册和手动输入进入一餐记录。');return}
@@ -392,7 +392,7 @@ export function createGoalApp(){
   if(op==='time-10'||op==='time-30'){previewMinutes=op==='time-10'?10:30;return api.note('可用时间设为 '+previewMinutes+' 分钟','现在只记录限制条件，首页计划尚未改变。','点击生成预览或就练30分钟。')}
   if(op==='keep-plan'){go(SPORT,api,'保留原计划','本次建议未应用，原来的 '+data.minutes+' 分钟计划继续生效。');return}
   if(op==='preview'){go('156:14919',api,'先预览调整结果','建议将 '+data.minutes+' 分钟调整为 '+previewMinutes+' 分钟。确认后才替换首页。');return}
-  if(op==='apply-plan'){day.plan=0;day.left=null;activePlan=null;data.previous={minutes:data.minutes,plan:data.plan};data.minutes=previewMinutes;data.plan=previewMinutes===10?'宿舍徒手活动':'上肢力量训练';api.persist();go('156:15050',api,'新计划已应用','当前训练改为 '+data.minutes+' 分钟，运动计划页同步更新。');return}
+  if(op==='apply-plan'){day.plan=1;day.left=null;activePlan=null;data.previous={minutes:data.minutes,plan:data.plan};data.minutes=previewMinutes;data.plan=previewMinutes===10?'宿舍徒手活动':'上肢力量训练';api.persist();go('156:15050',api,'新计划已应用','当前训练改为 '+data.minutes+' 分钟，运动计划页同步更新。');return}
   if(op==='prepare'){if(api.current()===CAMERA)activePlan=null;return prepare(api)}
   if(op==='count-3'||op==='count-10'){count=op==='count-3'?3:10;
    const timer=api.stage.querySelector('.run-timer');
@@ -416,7 +416,7 @@ export function createGoalApp(){
   if(op==='full-replay'){go('156:13616',api,'打开完整回放','回放用于查看动作示意，拖动时间轴不会改写训练时长。');return}
   if(op==='edit-training'){go('156:17474',api,'核对实际完成量','当前完成时长为 '+seconds+' 秒。','确认后保存。');addToolbar(api,'保存当前 '+seconds+' 秒','save-training');return}
   if(op==='save-training'){
-   if(!savedRun){savedRun=Date.now().toString(36);data.training.unshift({id:savedRun,seconds,date:today(),time:time(),plan:activePlan?.[1]||data.plan})}
+   if(!savedRun){savedRun=Date.now().toString(36);data.training.unshift({id:savedRun,seconds,date:today(),time:time(),duration:data.minutes,plan:activePlan?.[1]||data.plan})}
    const saved=data.training.find(r=>r.id===savedRun);if(saved)saved.notes=[...runNotes];api.persist();
    go('156:17506',api,'训练记录已保存','已保存 '+seconds+' 秒。重复查看或返回此页不会重复新增。');return
   }

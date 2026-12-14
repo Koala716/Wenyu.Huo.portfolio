@@ -6,11 +6,40 @@ export const meals=[
  ['加餐','莓果坚果酸奶','15:30',190,['原味酸奶','蓝莓','杏仁'],['120 g','50 g','10 g'],[10,19,8]]
 ];
 export const plans=[
- ['上肢','上肢力量训练','18:30',40,['哑铃划船','俯身飞鸟','平板支撑'],['12 次 × 3 组','12 次 × 3 组','40 秒 × 3 组'],'哑铃 · 瑜伽垫'],
- ['跑步','户外轻松跑','07:00',25,['动态热身','轻松慢跑','慢走放松'],['5 分钟','15 分钟','5 分钟'],'跑鞋'],
- ['核心','核心稳定训练','16:00',18,['死虫式','交替抬腿','侧平板支撑'],['10 次 × 3 组','12 次 × 3 组','30 秒 × 3 组'],'瑜伽垫'],
- ['拉伸','睡前舒缓拉伸','21:30',10,['肩颈放松','猫牛式','婴儿式'],['3 分钟','4 分钟','3 分钟'],'瑜伽垫']
+ ['热身','动态热身','18:30',5,['肩部环绕','髋关节绕环','原地踏步'],[], '无需器械'],
+ ['无氧','上肢力量训练','18:35',20,['哑铃划船','俯身飞鸟','平板支撑'],['12 次 × 3 组','12 次 × 3 组','40 秒 × 3 组'],'哑铃 · 瑜伽垫'],
+ ['有氧','轻松慢跑','18:55',10,['快走过渡','匀速慢跑','减速慢走'],[],'跑鞋'],
+ ['拉伸','全身舒缓拉伸','19:05',5,['肩颈放松','胸背拉伸','腿部拉伸'],[],'瑜伽垫']
 ];
+const cues=[
+ ['双脚站稳，双肩缓慢向后绕圈。','双手扶髋，小幅度转动，左右交替。','自然摆臂，逐渐加快步频。'],
+ ['髋部后移，手肘贴近身体向后拉。','保持背部平直，双臂向外展开。','手肘在肩部正下方，保持自然呼吸。'],
+ ['从快走开始，让步频逐渐稳定。','保持能自然说话的节奏。','逐渐放慢速度，平稳呼吸。'],
+ ['放松双肩，头部轻轻向两侧倾斜。','双臂向前伸展，感受上背部舒展。','左右换边，轻柔拉伸腿部。']
+];
+export function stages(total){
+ const durations=({40:[5,20,10,5],30:[5,14,7,4],15:[3,6,4,2],10:[2,3,3,2]})[total]||[5,20,10,5];
+ let clock=18*60+30;
+ return plans.map(([cat,title,,min,items,amounts,gear],i)=>{
+  const time=Math.floor(clock/60)+':'+String(clock%60).padStart(2,'0');
+  min=durations[i];clock+=min;
+  const edge=Math.floor(min*12);
+  if(i!==1)amounts=[edge,60*min-2*edge,edge].map(n=>n%60?n+' 秒':n/60+' 分钟');
+  else if(total<40)amounts=['12 次 × 2 组','12 次 × 2 组','30 秒 × 2 组'];
+  let tips=cues[i];
+  if(i===1&&total<=15){
+   title='徒手力量训练';gear='无需器械';items=['靠墙俯卧撑','徒手深蹲','站姿提踵'];
+   amounts=items.map(()=>min===3?'1 分钟':'2 分钟');
+   tips=['双手扶墙，身体保持一条直线。','双脚站稳，髋部向后坐。','缓慢抬起脚跟，再平稳落下。'];
+  }
+  return [cat,title,time,min,items,amounts,gear,tips];
+ });
+}
+const glyph=[2,0,1,3];
+function schedule(rows,i){
+ const row=rows[i];
+ return '<div class="gd-schedule">'+row[4].map((item,j)=>'<details><summary><span>0'+(j+1)+'</span><b>'+item+'</b><small>'+row[5][j]+'</small><i></i></summary><div>'+row[7][j]+'</div></details>').join('')+'</div>';
+}
 const drawings=[
  '<g transform="rotate(-33 24 24)"><path d="M4 24h40" stroke-width="5"/><path d="M7 18v12m6-17v22m22-22v22m6-17v12" stroke-width="4.5"/></g>',
  '<circle cx="31" cy="8" r="3" fill="currentColor"/><path d="m11 21 5-7 10 2 5 9 9-2M26 16l-7 13 10 3-1 10M6 36h9l5-8M4 27h7"/>',
@@ -34,7 +63,7 @@ drawings.push(
 );
 function art(i){return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">'+drawings[i]+'</svg>'}
 const tones=['#dcf780','#d7e8fd','#fce1c9','#e5ddf9','#ffe8b5','#e2efc9','#ffe0d3','#fae0ed','#fff1d4','#eff6d8','#fff1db','#e7f5dc','#fff1d4','#e9f4d6','#e4effe','#edebff','#ffeed9'];
-function badge(i){return '<i style="background:'+tones[i]+'">'+art(i)+'</i>'}
+function badge(i){return '<i style="background:'+tones[glyph[i]]+'">'+art(glyph[i])+'</i>'}
 const sections=['运动计划','饮食计划'];
 const head=n=>'<div class="gd-head"><strong>'+sections[n]+'</strong><button data-app-action="'+(n?'diet':'sport')+'">查看详情 <span>›</span></button></div>';
 const stamp='<div class="gd-status"><b>9:41</b><svg width="76" height="16" viewBox="0 0 76 16" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="3" d="M2 12v-2m5 2V8m5 4V6m5 6V3"/><path stroke-width="2" d="M26 6q7-7 14 0m-11 3q4-4 8 0m-5 3h2"/><rect x="50" y="2" width="22" height="12" rx="3"/><rect x="52" y="4" width="18" height="8" rx="1" fill="currentColor"/><path d="M74 7v2"/></svg></div>';
@@ -76,25 +105,24 @@ function drag(el,horizontal){
 }
 export function dayLayout(board,id,data,api,state,today,energy){
  const home=id==='156:14702',diet=id==='156:12994';
- const workout=plans.map(row=>[...row]);
- workout[0][1]=data.plan;workout[0][3]=data.minutes;
- if(data.minutes===10)workout[0]=['徒手',data.plan,'19:10',10,['肩部环绕','徒手深蹲','站姿拉伸'],['2 分钟','5 分钟','3 分钟'],'无需器械'];
- else if(data.minutes<40)workout[0][5]=['12 次 × 2 组','12 次 × 2 组','30 秒 × 2 组'];
+ const workout=stages(data.minutes);
  board.classList.add('gd-board');
  let html='';
  if(home){
-  html=week(data)+meter(data,today,energy)+head(0)+'<div class="gd-deck">'+[3,0,1,2].map(i=>{const [cat,title,time,min]=workout[i];return '<button data-app-action="plan-'+i+'" style="--tone:'+tones[i]+'">'+art(i)+'<span>'+time+'</span><b>'+api.escape(title)+'</b><small>'+min+' 分钟　↗</small></button>'}).join('')+'</div>'+head(1)+'<div class="gd-list">'+meals.map(([cat,title,time,kcal],i)=>'<button data-app-action="menu-'+i+'">'+badge(i+4)+'<div><b>'+title+'</b><small>'+cat+'　·　'+time+'</small></div><strong>'+kcal+' <small>kcal</small></strong><span>›</span></button>').join('')+'</div>';
+  html=week(data)+meter(data,today,energy)+head(0)+'<div class="gd-deck">'+[0,1,2,3].map(i=>{const [cat,title,time,min]=workout[i];return '<button data-app-action="plan-'+i+'" style="--tone:'+tones[glyph[i]]+'">'+art(glyph[i])+'<span>'+time+'</span><b>'+cat+'</b><small>'+min+' 分钟　↗</small></button>'}).join('')+'</div>'+head(1)+'<div class="gd-list">'+meals.map(([cat,title,time,kcal],i)=>'<button data-app-action="menu-'+i+'">'+badge(i+4)+'<div><b>'+title+'</b><small>'+cat+'　·　'+time+'</small></div><strong>'+kcal+' <small>kcal</small></strong><span>›</span></button>').join('')+'</div>';
  }else{
   const rows=diet?meals:workout,i=diet?state.meal:state.plan;
   const [category,title,time,value,items,amounts,meta]=rows[i];
-  html='<div class="gd-curve"></div><div class="gd-bar"><button data-app-action="home" aria-label="返回首页">‹</button>'+sections.map((t,j)=>'<button aria-pressed="'+(j===Number(diet))+'" data-app-action="'+(j?'diet':'sport')+'">'+t+'</button>').join('')+'</div><div class="gd-summary"><small>'+time+'　/　'+category+'</small><strong>'+api.escape(title)+'</strong><span>'+value+(diet?' kcal':' 分钟　·　'+meta)+'</span></div><div class="gd-cats">'+rows.map(([name],j)=>'<button data-app-action="'+(diet?'menu-':'plan-')+j+'" aria-pressed="'+(i===j)+'">'+badge(j+(diet?4:0))+name+'</button>').join('')+'</div><div class="gd-head"><strong>'+(diet?'本餐搭配':'训练安排')+'</strong><button data-app-action="'+(diet?'food-history':'training-history')+'">历史记录 <span>›</span></button></div><div class="gd-items">'+items.map((item,j)=>'<div>'+badge(diet?[8,4,9,10,5,11,6,12,13,14,15,16][i*3+j]:[i,(i+2)%4,3][j])+'<b>'+item+'</b><small>'+amounts[j]+'</small></div>').join('')+'</div>';
-  html+=diet?'<div class="gd-macros">'+['蛋白质','碳水','脂肪'].map((v,k)=>'<div>'+v+'<b>'+meta[k]+' g</b></div>').join('')+'</div>':'<button class="gd-prompt" data-app-action="agent">✦　让小 GO 调整主计划　↗</button>';
+  html='<div class="gd-curve"></div><div class="gd-bar"><button data-app-action="home" aria-label="返回首页">‹</button>'+sections.map((t,j)=>'<button aria-pressed="'+(j===Number(diet))+'" data-app-action="'+(j?'diet':'sport')+'">'+t+'</button>').join('')+'</div><div class="gd-summary"><small>'+time+'　/　'+category+'</small><strong>'+api.escape(title)+'</strong><span>'+value+(diet?' kcal':' 分钟　·　'+meta)+'</span></div><div class="gd-cats">'+rows.map(([name],j)=>'<button data-app-action="'+(diet?'menu-':'plan-')+j+'" aria-pressed="'+(i===j)+'">'+badge(diet?j+4:glyph[j])+name+'</button>').join('')+'</div><div class="gd-head"><strong>'+(diet?'本餐搭配':'训练安排')+'</strong><button data-app-action="'+(diet?'food-history':'training-history')+'">历史记录 <span>›</span></button></div>';
+  if(diet)html+='<div class="gd-items">'+items.map((item,j)=>'<div>'+badge([8,4,9,10,5,11,6,12,13,14,15,16][i*3+j])+'<b>'+item+'</b><small>'+amounts[j]+'</small></div>').join('')+'</div>';
+  html+=diet?'<div class="gd-macros">'+['蛋白质','碳水','脂肪'].map((v,k)=>'<div>'+v+'<b>'+meta[k]+' g</b></div>').join('')+'</div>':schedule(workout,i);
   html+='<button class="gd-main" data-app-action="'+(diet?'log-menu':'train-plan')+'">'+(diet?'＋ 记录'+category:'开始跟练　→')+'</button>';
  }
  board.innerHTML=stamp+'<div class="gd-scroll '+(home?'':'gd-details')+'">'+html+'</div><div data-name="底部导航"></div><div data-name="可隐藏AI"></div><i class="gd-gesture"></i>';
  const scroll=board.querySelector('.gd-scroll'),deck=board.querySelector('.gd-deck');
+ if(!home&&!diet)drag(scroll,false);
  if(deck){
-  deck.scrollLeft=state.left??156;scroll.scrollTop=state.top;
+  deck.scrollLeft=state.left??0;scroll.scrollTop=state.top;
   drag(deck,true);drag(scroll,false);
   api.addCleanup(()=>{state.left=deck.scrollLeft;state.top=scroll.scrollTop});
  }
