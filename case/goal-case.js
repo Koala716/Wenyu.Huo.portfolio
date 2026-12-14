@@ -1,6 +1,6 @@
 const chapters=[['goal-intro','封面'],['goal-overview','概述'],['goal-market','洞察'],['goal-research','调研'],['goal-targets','目标'],['goal-framework','框架'],['goal-system','规范'],['goal-hierarchy','层级'],['goal-app','原型'],['goal-review','总结']];
 const mark=t=>`<span class="r-label">${t}</span>`;
-const phone=(id,label,extra='')=>`<button class="r-phone ${extra}" data-screen-open="${id}" aria-label="体验：${label}"><img class="r-ppt-image" src="assets/goal-ui/${id.split(':')[1]}.png?v=1214j" alt="${label} · 交互原型" loading="lazy"></button>`;
+const phone=(id,label,extra='')=>`<button class="r-phone ${extra}" data-screen-open="${id}" aria-label="体验：${label}"><img class="r-ppt-image" src="assets/goal-ui/${id.split(':')[1]}.png?v=1214smooth" alt="${label} · 交互原型" loading="lazy"></button>`;
 export function mountGoalCase(host){
  host.classList.remove('goal-story');host.classList.add('goal-editorial');
  host.innerHTML=`<header class="story-header r-header"><a class="case-back" href="#projects">Portfolio</a><strong>GOAL</strong><nav aria-label="GOAL 项目章节">${chapters.map(([id,label])=>`<button data-jump="${id}">${label}</button>`).join('')}</nav></header><div class="r-progress"><i></i></div>

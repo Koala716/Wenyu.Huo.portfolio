@@ -1,9 +1,9 @@
-import {cameraView,switchesCamera} from './goal-camera.js?v=1214m2';
+import {cameraView,switchesCamera} from './goal-camera.js?v=1214smooth';
 import {openGoalSheet} from './goal-sheet.js?v=1214j';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js?v=1214m2';
+import {dressGoal} from './goal-motion.js?v=1214smooth';
 import {createEchoApp} from './app-echo.js?v=1214j';
-import {createGoalApp} from './app-goal.js?v=1214m2';
+import {createGoalApp} from './app-goal.js?v=1214smooth';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -16,10 +16,44 @@ export function mountAppStudio(host,key){
  const one=(id)=>[...stage.querySelectorAll('[data-node-id]')].find(el=>el.dataset.nodeId===id);
  const text=(id,value)=>{const el=one(id);if(el)el.textContent=value};
  const findText=(t)=>[...stage.querySelectorAll('p')].find(el=>el.textContent.trim()===t);
+ function fadeOut(layer,ms){
+  layer.inert=true;
+  layer.setAttribute('aria-hidden','true');
+  layer.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>layer.remove(),()=>layer.remove());
+ }
+ function transitionNote(){
+  const live=section.querySelector('.studio-live');
+  live.querySelector('.note-exit')?.remove();
+  const height=live.offsetHeight;
+  live.getAnimations().forEach(a=>a.cancel());
+  const old=document.createElement('div');
+  old.className='note-exit';
+  for(const el of live.children)old.append(el.cloneNode(true));
+  live.append(old);
+  fadeOut(old,155);
+  return ()=>{
+   const end=live.offsetHeight;
+   if(height!==end)live.animate([{height:height+'px'},{height:end+'px'}],{duration:185,easing:'ease-out'});
+  };
+ }
+ function transitionPage(previous){
+  const layer=document.createElement('div');
+  layer.className='goal-exit';
+  layer.style.transform=stage.style.transform;
+  layer.inert=true;
+  layer.append(previous);
+  stage.after(layer);
+  const ready=[...stage.querySelectorAll('img')].filter(el=>!el.complete).map(el=>el.decode().catch(()=>{}));
+  Promise.race([Promise.all(ready),new Promise(done=>setTimeout(done,180))]).then(()=>{
+   if(layer.isConnected)fadeOut(layer,165);
+  });
+ }
  const note=(title,body,next,record=true)=>{
+  const finish=!echo&&record&&!reducedMotion()?transitionNote():null;
   section.querySelector('.studio-page').textContent=model?.name(current)||'';
   section.querySelector('.studio-live h3').textContent=title;section.querySelector('.studio-live p').textContent=body;section.querySelector('.studio-next').textContent=next?'接下来 · '+next:'';
-  if(record&&!reducedMotion()){const live=section.querySelector('.studio-live');live.animate([{opacity:.65,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.15,.8,.2,1)'})}
+  finish?.();
+  if(echo&&record&&!reducedMotion()){const live=section.querySelector('.studio-live');live.animate([{opacity:.65,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.15,.8,.2,1)'})}
   if(record){journal.unshift({title,body});journal=journal.slice(0,40);section.querySelector('.studio-journal ol').innerHTML=journal.map(e=>`<li><b>${escapeText(e.title)}</b><p>${escapeText(e.body)}</p></li>`).join('')}
  };
  function cancel(){clearTimeout(job);job=null}
@@ -56,9 +90,11 @@ export function mountAppStudio(host,key){
  };
  function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused')||model?.data?.settings?.reduced}
  function render(){
+  stage.parentElement.querySelector('.goal-exit')?.remove();
   const slot=stage.querySelector('.goal-tabs')?.dataset.slot;
   const previous=stage.firstElementChild,changed=lastRendered&&lastRendered!==current;
 
+  const offsets=previous&&!echo?[...previous.querySelectorAll(".gd-scroll,.gd-deck,.gp-list")].filter(el=>el.scrollTop||el.scrollLeft).map(el=>[el,el.scrollLeft,el.scrollTop]):[];
   const origin=echo&&echoOrigin(previous);
   resources.forEach(f=>f());resources=[];const session=model.isSession?.(current),frame=session?'156:13165':model.baseFrame?.[current]||current;stage.innerHTML=screenMap[frame];section.querySelector('.studio-phone').scrollTop=0;
   stage.firstElementChild?.classList.add('app-artboard');
@@ -76,9 +112,14 @@ export function mountAppStudio(host,key){
    if(session)model.session(current,api);else if(stage.querySelector(".run-timer"))model.syncTimer(api);
   }
   for(const button of stage.querySelectorAll('button'))if(!button.dataset.appAction&&!button.dataset.destination&&!button.dataset.hold){button.disabled=true;button.tabIndex=-1}
-  section.querySelector('.studio-page').textContent=model.name(current);
+  if(echo)section.querySelector('.studio-page').textContent=model.name(current);
+  else if(previous&&changed&&!reducedMotion()&&!switchesCamera(lastRendered,current)&&!stage.querySelector('.gd-confirm')){
+   transitionPage(previous);
+   for(const [el,x,y] of offsets)el.scrollTo(x,y);
+  }
   const reduced=reducedMotion();
   if(echo&&!reduced)animateEcho(stage.firstElementChild,previous,changed,origin);
+  if(!echo)queueMicrotask(()=>{if(active)section.querySelector(".studio-page").textContent=model.name(current)});
   lastRendered=current;
  }
  stage.addEventListener('pointerdown',e=>{

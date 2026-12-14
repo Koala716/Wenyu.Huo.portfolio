@@ -74,7 +74,7 @@ export function createGoalApp(){
   bindText(api,'设置','settings');
   if(page===PROFILE)for(const el of api.stage.querySelectorAll('p,button'))if(el.textContent.trim()==='个性设置')api.bind(el.closest('button')||el,'settings','打开个性设置');
   if(page==='20:1201'){preferences(api.stage.firstElementChild,data.settings||{},data.settings?.timer||3);return}
-  if([FOOD,FINAL,'156:13451','156:16900'].includes(page))api.stage.firstElementChild.classList.add('gd-blur');
+  if([FOOD,FINAL,'156:13451'].includes(page))api.stage.firstElementChild.classList.add('gd-blur');
   latestControls(page,api);
   const root=api.stage.firstElementChild;
   const bindLabels=items=>{for(const [label,op] of Object.entries(items))bindText(api,label,op)};

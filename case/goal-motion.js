@@ -54,14 +54,4 @@ export function dressGoal(stage,id,from,animate,data,api,previous){
   }
   return;
  }
- if(!animate)return;
- // Move the content in small, coordinated bands; leave phone chrome stationary.
- for(const node of board.children){
-  if(node.style.opacity==='0'||node.matches('.go-float,.goal-tabs,[data-name*="Status"],[data-name*="手势条"],[data-name*="状态栏"]'))continue;
-  const top=parseFloat(node.style.top)||0;
-  const sheet=/浮层面板|弹窗|success-badge/.test(node.dataset.name||'');
-  node.animate([{opacity:0,translate:sheet?'0 18px':'0 7px',scale:sheet?'.96':'1'},
-   {translate:'0 -1px',scale:'1',offset:.78},{}],
-   {duration:sheet?360:275,delay:Math.min(3,Math.floor(Math.max(top,0)/230))*24,easing:spring,fill:'backwards'});
- }
 }
