@@ -165,3 +165,21 @@
 .gp-history button{display:grid;justify-content:stretch;align-content:center;gap:3px}
 .gp-history button small{overflow-wrap:anywhere}
 .goal-studio [data-node-id="151:8077"]{display:none}
+
+.go-underlay .go-float{visibility:hidden}
+.go-dialog{position:absolute;inset:0;overflow:hidden;border-radius:30px;isolation:isolate;z-index:80}
+.go-dialog>button[data-name="点击背景关闭"]{inset:0!important;width:100%!important;height:100%!important;background:rgba(25,29,23,.48)!important;opacity:1!important}
+.go-sheet{pointer-events:none;background:transparent}
+.go-sheet>*{pointer-events:auto}
+.go-sheet [data-name="Group"]{pointer-events:none}
+.go-sheet button[aria-label="关闭"]{z-index:2}
+.echo-studio .app-hold-target{background:none;isolation:isolate;touch-action:none;-webkit-touch-callout:none}
+.app-hold-target::before,.app-hold-target::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.app-hold-target::before{inset:8px;box-shadow:0 0 0 9px #bc564f21,0 0 24px #bf625957;opacity:0}
+.app-hold-target::after{inset:0;background:conic-gradient(#993f3a var(--progress,0deg),transparent 0);mask:radial-gradient(closest-side,transparent 94%,black 95%)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-paused) .app-hold-target.is-holding::before{animation:echo-sos-breathe 1.55s ease-in-out infinite}
+ body:not(.motion-paused) .echo-studio [data-node-id="33:564"]:has(.is-holding) [data-node-id="33:570"]{animation:echo-sos-core 1.55s ease-in-out infinite}
+}
+@keyframes echo-sos-breathe{0%,100%{opacity:.2;scale:.98}48%{opacity:.95;scale:1.17}}
+@keyframes echo-sos-core{0%,100%{scale:1}48%{scale:1.05}}

@@ -1,3 +1,4 @@
+import {openGoalSheet} from './goal-sheet.js';
 import {animateEcho,echoOrigin} from './echo-motion.js';
 import {dressGoal} from './goal-motion.js';
 import {localizeEcho} from './echo-english.js';
@@ -39,8 +40,16 @@ export function mountAppStudio(host,key){
    resources.push(()=>{parent.removeEventListener('pointerdown',down);parent.removeEventListener('pointermove',move);parent.removeEventListener('pointerup',up);parent.removeEventListener('pointercancel',up)});
   },
   controlRange(parent,name,label,min,max,value,step=1){const input=document.createElement('input');input.className='app-range';input.type='range';input.min=min;input.max=max;input.step=step;input.value=value;input.dataset.edit=name;input.setAttribute('aria-label',label);parent.append(input);return input},
-  go(id,{replace=false}={}){if(!active)return;if(!screenMap[id])return false;cancel();model.leave?.(current,id,api);if(current&&!replace&&current!==id)stack.push(current);current=id;render();return true},
-  back(){cancel();const id=stack.pop()||model.home;model.leave?.(current,id,api);current=id;render();note('返回'+model.name(id),'已确认的数据保留在本次 App 中。',model.next(id));},
+  go(id,{replace=false}={}){if(!active)return;if(!screenMap[id])return false;
+   if(!echo&&id==='156:14528'&&current){
+    openGoalSheet(stage,screenMap[id],reducedMotion());
+    return true;
+   }
+   cancel();model.leave?.(current,id,api);if(current&&!replace&&current!==id)stack.push(current);current=id;render();return true},
+  back(){
+   const shade=stage.querySelector('.go-dialog > [data-name="点击背景关闭"]');
+   if(shade){shade.click();return}
+   cancel();const id=stack.pop()||model.home;model.leave?.(current,id,api);current=id;render();note('返回'+model.name(id),'已确认的数据保留在本次 App 中。',model.next(id));},
   render,escape:escapeText,
   addCleanup(fn){resources.push(fn)},
   operation(op,el){return model.action(op,api,el)}
