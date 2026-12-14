@@ -82,11 +82,11 @@ function profile(board,data,api,saved){
 
 function floatingAgent(board,data,api){
  const btn=document.createElement('button');
- btn.className='go-float';btn.type='button';btn.dataset.appAction='agent';
+ btn.hidden=!!data.settings?.hideAgent;btn.className='go-float';btn.type='button';btn.dataset.appAction='agent';
  btn.ariaLabel='小 GO 助手，点击打开，拖动或用方向键移动';
  btn.innerHTML=svg('spark');board.append(btn);
  const toggle=document.createElement('button');
- toggle.type='button';toggle.textContent='隐藏小 GO';
+ toggle.type='button';toggle.textContent=btn.hidden?'显示小 GO':'隐藏小 GO';
  toggle.onclick=()=>{btn.hidden=!btn.hidden;toggle.textContent=btn.hidden?'显示小 GO':'隐藏小 GO'};
  api.section.querySelector('.studio-controls').append(toggle);
  let x,y,drag,moved=false;

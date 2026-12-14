@@ -1,4 +1,4 @@
-import {dayLayout,plans,meals,stages,planGuide} from './goal-day.js?v=1214h';
+import {dayLayout,plans,meals,stages,planGuide,preferences} from './goal-day.js?v=1214j';
 const HOME='156:14702',SPORT='156:12876',DIET='156:12994',PROFILE='156:15796',FOOD='156:13105',EDIT='156:13391',FINAL='156:16956',CAMERA='156:13083',PREP='156:13165',TRAIN='156:13201',PAUSE='156:13233',REPLAY='156:13269';
 const labels={
  '20:1201':'个性设置',[HOME]:'首页',[SPORT]:'运动计划',[DIET]:'饮食推荐',[PROFILE]:'个人主页',[CAMERA]:'饮食取景',[FOOD]:'识别结果',[EDIT]:'编辑餐食',[FINAL]:'核对餐食',
@@ -15,7 +15,7 @@ const aliases={'156:14479':'156:14528','156:14577':'156:14528','156:14626':'156:
 export function createGoalApp(){
  const data={weight:70,minutes:40,plan:'上肢力量训练',meals:[],training:[],previous:null,weights:[]};
  const day={plan:0,meal:0,top:0,left:null};let activePlan=null;
- let runNotes=[],agentOrigin=SPORT;
+ let manualReps=0;let runNotes=[],agentOrigin=SPORT;
  let draftWeight=70,food={meal:meals[day.meal][0],chicken:1,rice:1,veg:0,kind:'croissant'},editRecord=null,source='camera',seconds=0,count=3,remaining=0,phase='ready',savedRun=null,replayPosition=0,coach='float',reason='时间不足',previewMinutes=30,duplicate=false,manual='鸡胸肉',manualGrams=150,foodFailed=false,photoChoice=0,voice=null,lastTick=performance.now();
  const name=id=>labels[id]||'GOAL';
  const next=id=>({
@@ -41,7 +41,7 @@ export function createGoalApp(){
  const bind=(api,id,op,label)=>api.bind(api.one(id),op,label);
  function bindText(api,text,op){for(const p of api.stage.querySelectorAll('p'))if(p.textContent.replace(/→/g,'').trim()===text.replace(/→/g,'').trim()){api.bind(p.closest('button')||p,op,text)}}
  function addToolbar(api,label,op){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>action(op,api,b);api.section.querySelector('.studio-controls').append(b)}
- function mealText(m){if(m.kind==='croissant')return m.meal+' · 可颂三明治 '+m.chicken+'份 / 冰咖啡 '+m.rice+'杯';return m.meal+' · 鸡胸肉 '+m.chicken+'g / 米饭 '+m.rice+'g / 西兰花 '+m.veg+'g'}
+ function mealText(m){if(m.kind==='croissant')return m.meal+' · 可颂三明治 '+m.chicken+'份 / 冰咖啡 '+m.rice+'杯';return m.meal+' · 鸡胸肉 '+m.chicken+'g'+(m.rice?' / 米饭 '+m.rice+'g':'')+(m.veg?' / 西兰花 '+m.veg+'g':'')}
  function energy(m){if(m.kind==='croissant')return Math.round(650*m.chicken+130*m.rice);return Math.round(m.chicken*1.33+m.rice*1.16+m.veg*.34)}
  function nutrients(m){if(m.kind==='croissant')return {protein:Math.round(m.chicken*30+m.rice*5),carbs:Math.round(m.chicken*60+m.rice*18),fat:Math.round(m.chicken*30+m.rice*6)};return {protein:Math.round(m.chicken*.24+m.rice*.026+m.veg*.028),carbs:Math.round(m.rice*.256+m.veg*.05),fat:Math.round(m.chicken*.03+m.rice*.003)}}
  function refreshData(api){
@@ -67,11 +67,8 @@ export function createGoalApp(){
   refreshData(api);
   bindText(api,'设置','settings');
   if(page===PROFILE)for(const el of api.stage.querySelectorAll('p,button'))if(el.textContent.trim()==='个性设置')api.bind(el.closest('button')||el,'settings','打开个性设置');
-  if(page==='20:1201'){
-   data.settings??={recording:false,manual:false,reduced:false};
-   for(const [label,op,key]of [['个人录像保存 · 查看授权','settings-record','recording'],['动作识别 · 关闭或手动计次','settings-manual','manual'],['减弱动效 · 体验低位移版本','settings-motion','reduced']]){const el=[...api.stage.querySelectorAll('p')].find(x=>x.textContent===label);if(el){api.bind(el.closest('button')||el,op,label);el.textContent=label+' · '+(data.settings[key]?'开启':'关闭');}}
-   bindText(api,'返回个人主页','profile');return;
-  }
+  if(page==='20:1201'){preferences(api.stage.firstElementChild,data.settings||{},data.settings?.timer||3);return}
+  if([FOOD,FINAL,'156:13451','156:16900','156:16975'].includes(page))api.stage.firstElementChild.classList.add('gd-blur');
   latestControls(page,api);
   const root=api.stage.firstElementChild;
   const bindLabels=items=>{for(const [label,op] of Object.entries(items))bindText(api,label,op)};
@@ -167,6 +164,7 @@ export function createGoalApp(){
    addToolbar(api,'演示识别不可用','manual-training');
   }
   if(trainingPages.has(page)){
+   if(data.settings?.manual)root.insertAdjacentHTML('beforeend','<button class="gd-counter" data-app-action="rep">手动计次　＋1</button>');
    if(activePlan)for(const p of root.querySelectorAll('p')){
     if(p.textContent.startsWith('哑铃划船'))p.textContent=activePlan[1]+' · 分段跟练';
     if(p.textContent.startsWith('背部平直'))p.textContent='保持呼吸，按自己的节奏完成。';
@@ -238,16 +236,49 @@ export function createGoalApp(){
   }
   if(page==='156:17136'){bindText(api,'确认删除','confirm-delete-food');bindText(api,'取消','record-detail');}
   if(page==='156:16871'){
-   const foodName=api.findText('鸡胸肉');if(foodName)api.input(foodName.dataset.nodeId,{name:'manual-name',label:'搜索食物',value:manual,width:'260px'});
-   const grams=api.findText('150 g');if(grams)api.input(grams.dataset.nodeId,{name:'manual-grams',label:'手动食物份量',value:manualGrams,type:'number',min:0,max:1000,step:10,width:'120px'});
-   addToolbar(api,'添加鸡胸肉 150g','manual-next');
-   bindText(api,'核对结果','manual-next');bindText(api,'‹ 返回','diet');
+   root.querySelector('[data-name="内容 / DMANUAL"]')?.remove();
+   root.insertAdjacentHTML('beforeend',`<div class="gd-manual"><strong>手动添加食物</strong>
+    <label>食物名称<input type="search" value="鸡胸肉" aria-label="食物名称"></label>
+    <label>份量（克）<input type="number" value="${manualGrams}" min="1" max="1000"></label>
+    <label>餐次<select>${meals.map(([m],i)=>'<option '+(i===day.meal?'selected':'')+'>'+m+'</option>').join('')}</select></label>
+    <p aria-live="polite"></p><button data-app-action="manual-next">核对结果</button><button data-app-action="record-meal">返回录入方式</button></div>`);
+   const form=root.querySelector('.gd-manual'),[q,g]=form.querySelectorAll('input');
+   const update=()=>{
+    manual=q.value.trim();manualGrams=Number(g.value);
+    const valid=manual==='鸡胸肉'&&g.value&&g.validity.valid;
+    form.querySelector('p').textContent=valid?'鸡胸肉　·　约 '+Math.round(manualGrams*1.33)+' kcal':'示例库仅支持鸡胸肉，请填写 1 至 1000 克。';
+    form.querySelector('button').disabled=!valid;
+   };
+   form.oninput=update;update();
   }
  }
  function latestControls(page,api){
   const root=api.stage.firstElementChild;
   const hit=(label,op,x,y,w,h)=>{const b=document.createElement('button');b.type='button';b.className='goal-live-hit';b.setAttribute('aria-label',label);b.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:30;background:transparent;border:0;border-radius:20px;padding:0`;api.bind(b,op,label);root.append(b);return b};
   const value=(text,x,y,w,h,size=17,bg='#f8f9f5')=>{const p=document.createElement('div');p.className='goal-live-value';p.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:12;background:${bg};font:${size}px/1.5 'Noto Sans SC',Arial,sans-serif;color:#242721;display:flex;align-items:center;justify-content:flex-end;padding:0 4px;box-sizing:border-box`;p.textContent=text;root.append(p)};
+  if(page==='156:16832'){
+   hit('打开相机','food-camera',24,566,382,68);
+   hit('从相册选择','food-album',24,664,185,132);
+   hit('手动搜索食物','manual-food',221,664,185,132);
+   root.insertAdjacentHTML('beforeend','<button class="gd-entry-back" data-app-action="diet" aria-label="返回饮食计划">‹</button>');
+  }
+  if(page==='156:16859'){
+   photoChoice=0;
+   for(let i=0;i<6;i++){
+    const pick=hit(['可颂三明治','猫','帆船','布丁','水母','小狗'][i],'pick-'+i,24+126*(i%3),505+126*Math.floor(i/3),120,120);
+    pick.classList.add('gd-photo');pick.setAttribute('aria-pressed',String(!i));
+   }
+   const upload=hit('选择样片并识别','album-next',24,758,382,68);
+   upload.style.background='#d6f76a';upload.style.color='#242721';upload.textContent='识别选中的样片';
+   hit('取消','record-meal',24,839,382,56);
+   for(const node of root.querySelectorAll('[data-name^="GOAL/Button"]')){
+    const primary=node.dataset.name.endsWith('primary');
+    const op=page==='156:16859'?(primary?'recognize':'record-meal'):(primary?'manual-next':'record-meal');
+    api.bind(node,op,node.textContent.trim());
+    if(page==='156:16871'&&!primary)node.querySelector('p').textContent='返回录入方式';
+   }
+   const date=api.findText('4月12日 / 午餐');if(date)date.textContent=today()+' / '+meals[day.meal][0];
+  }
   if(page===CAMERA){
    hit('切换闪光灯','flash',359,65,54,54);hit('翻转镜头','flip',323,745,65,78);
    hit('拍照识别','recognize',168,728,94,94);hit('从相册添加','food-album',45,746,60,75);hit('返回饮食','diet',20,65,54,54);}
@@ -260,13 +291,17 @@ export function createGoalApp(){
    }
   }
   if(page===FINAL){
+   if(food.kind!=='croissant'){
+    root.insertAdjacentHTML('beforeend',`<div class="gd-manual"><strong>核对这餐记录</strong><p>${today()}　/　${food.meal}</p><p>鸡胸肉　${food.chicken} g</p><strong>约 ${energy(food)} kcal</strong><button data-app-action="save-food">确认记录</button><button data-app-action="manual-food">修改食物与份量</button></div>`);
+    return;
+   }
    hit('核对无误，确认记录','save-food',24,705,382,56);hit('再改一下食物与份量','latest-edit',24,770,382,56);hit('修改日期与餐次','latest-edit',25,386,381,64);hit('返回识别结果','continue-draft',22,65,50,50);
    value(today()+' · '+food.meal,38,391,322,29,15,'#e4e6e1');value(food.kind==='croissant'?food.chicken+' 份':'手动添加',320,461,80,29,13);value(food.kind==='croissant'?food.rice+' 杯':'已核对',320,503,80,29,13);value('约 '+energy(food)+' kcal',275,551,131,37,20);
    for(const [x,key]of [[35,'protein'],[166,'carbs'],[300,'fat']])value(nutrients(food)[key]+' g',x,622,97,24,14,'#e4e6e1');
   }
   if(page==='156:13451'){
    hit('返回今日饮食','diet',24,676,382,56);hit('查看饮食历史','food-history',24,741,382,57);hit('撤销该次记录','undo-food',103,803,225,35);
-   value(today()+' · '+food.meal+' · '+time(),40,478,341,29,12,'#e4e6e1');value(food.kind==='croissant'?'可颂三明治 '+food.chicken+'份 + 冰咖啡 '+food.rice+'杯':mealText(food),40,506,341,30,16,'#e4e6e1');value('约 '+energy(food)+' kcal',245,536,137,25,17,'#e4e6e1');
+   value(today()+' · '+food.meal+' · '+time(),40,478,341,29,12,'#e4e6e1');value(food.kind==='croissant'?'可颂三明治 '+food.chicken+'份 + 冰咖啡 '+food.rice+'杯':mealText(food),40,506,341,30,16,'#e4e6e1');value('约 '+energy(food)+' kcal',232,534,160,30,17,'#e4e6e1');
   }
   if(page==='156:17091'){
    const list=document.createElement('div');list.className='goal-history-list';list.style.cssText='position:absolute;left:24px;top:155px;width:382px;height:645px;overflow:auto;z-index:20;border-radius:24px;background:#e4e6e1;padding:15px;box-sizing:border-box;color:#242721';
@@ -294,7 +329,7 @@ export function createGoalApp(){
   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='返回';cancel.style.cssText='width:100%;padding:14px;border:0;background:none;color:#687161;font-size:16px';cancel.onclick=()=>{food=original;backdrop.remove()};panel.append(cancel);
   panel.onsubmit=e=>{e.preventDefault();update();if(api.current()==='156:17106'){const r=data.meals.find(m=>m.id===editRecord);if(r){Object.assign(r,food);api.persist()}go('156:17106',api,'餐食记录已更新','已更新原有条目，没有新增重复记录。')}else go(FOOD,api,'返回识别结果',mealText(food)+'。','点击确认记录这一餐，进入最后核对。')};backdrop.append(panel);root.append(backdrop);
  }
- function prepare(api){phase='ready';go(count===10?'156:13513':PREP,api,'进入运动准备','当前计划为 '+(activePlan?.[1]||data.plan)+'，计划时长 '+(activePlan?.[3]||data.minutes)+' 分钟。')}
+ function prepare(api){count=data.settings?.timer||3;phase='ready';go(count===10?'156:13513':PREP,api,'进入运动准备','当前计划为 '+(activePlan?.[1]||data.plan)+'，计划时长 '+(activePlan?.[3]||data.minutes)+' 分钟。')}
  function drawBody(api,t,replay=false){
   let figure=api.stage.querySelector('.app-train-figure');if(!figure){figure=document.createElement('div');figure.className='app-train-figure';figure.setAttribute('role','img');figure.setAttribute('aria-label','随时间变化的划船动作示意');api.stage.firstElementChild.append(figure)}
   figure.style.top=replay?'300px':'290px';
@@ -310,7 +345,7 @@ export function createGoalApp(){
   }
   const lift=(1-Math.cos(t*Math.PI))/2,elbowX=166-40*lift,elbowY=125-27*lift,handX=196-47*lift,handY=158-38*lift;
   figure.innerHTML='<svg viewBox="0 0 240 240" width="220" height="210" aria-hidden="true"><rect x="7" y="9" width="223" height="220" rx="24" fill="#eaf0db" stroke="#29391e" stroke-width="2"/><path d="M25 218h184M25 189h184M25 160h184" stroke="#93a679" opacity=".24"/><circle cx="120" cy="47" r="16" fill="#d5ac7a" stroke="#25311d" stroke-width="2"/><path d="M106 68q14-9 29 0l-4 61h-31z" fill="#bdde65" stroke="#25311d" stroke-width="3"/><path d="M106 130l-12 45 13 41m18-86 25 43-9 43" fill="none" stroke="#465b3d" stroke-width="16" stroke-linecap="round"/><path d="M102 216h18m15 0h20" stroke="#1f2d1a" stroke-width="9" stroke-linecap="round"/><path d="M132 76L'+elbowX+' '+elbowY+'L'+handX+' '+handY+'" fill="none" stroke="#d5ac7a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M'+(handX-13)+' '+handY+'h26m-25-8v16m24-16v16" stroke="#222f1d" stroke-width="7" stroke-linecap="round"/><text x="120" y="25" text-anchor="middle" fill="#425134" font-size="10" font-family="Arial">动作示意</text></svg>';
-  let counter=api.stage.querySelector('.app-train-counter');if(!counter){counter=document.createElement('div');counter.className='app-train-counter';api.stage.firstElementChild.append(counter)}counter.textContent=(replay?'回放 ':'跟练 ')+Math.floor(t)+' 秒 · '+Math.floor(t/2)+' 次示意';
+  let counter=api.stage.querySelector('.app-train-counter');if(!counter){counter=document.createElement('div');counter.className='app-train-counter';api.stage.firstElementChild.append(counter)}counter.textContent=(replay?'回放 ':'跟练 ')+Math.floor(t)+' 秒 · '+(data.settings?.manual?manualReps+' 次':Math.floor(t/2)+' 次示意');
  }
  function drawTraining(api){
   let strip=api.stage.querySelector('.app-session-strip');if(!strip){strip=document.createElement('div');strip.className='app-session-strip';api.stage.firstElementChild.append(strip)}
@@ -357,9 +392,15 @@ export function createGoalApp(){
   if(op==='restore-ai'){api.stage.querySelector('.go-float').hidden=false;return}
   if(['preview-10','preview-15','preview-30'].includes(op)){previewMinutes=Number(op.slice(8));return action('preview',api)}
   if(op==='replay')return go(REPLAY,api,'训练回放','查看本次动作和时长。');
-  if(op==='settings'){go('20:1201',api,'个性设置','调整本机演示的录像、计次与动效偏好。');return;}
-  if(['settings-record','settings-manual','settings-motion'].includes(op)){
-   data.settings??={recording:false,manual:false,reduced:false};const key={'settings-record':'recording','settings-manual':'manual','settings-motion':'reduced'}[op];data.settings[key]=!data.settings[key];api.persist();api.render();api.section.classList.toggle('studio-low-motion',!!data.settings.reduced);api.note('偏好已更新',key==='recording'?'录像偏好已保存。网页演示不申请摄像头权限，也不上传录像。':key==='manual'?'手动计次偏好已保存；可在运动准备页选择“演示识别不可用”查看降级流程。':'动效偏好已保存，当前原型将采用低位移切换。','可以继续调整，或返回个人主页。');return;
+  if(op==='settings')return go('20:1201',api,'个性设置','跟练、首页和显示偏好保存在当前浏览器。')
+  if(op==='prefs-back')return api.back();
+  if(op==='rep'){if(phase==='running'){manualReps++;drawTraining(api)}return}
+  if(op.startsWith('pref-')){
+   const key=op.slice(5);data.settings??={};
+   if(key==='reset'){data.settings={};count=3}
+   else if(['3','10'].includes(key))count=data.settings.timer=Number(key);
+   else data.settings[key]=!data.settings[key];
+   api.persist();api.render();api.note('偏好已保存','只在本机生效。');return;
   }
   if(op==='home'){activePlan=null;go(HOME,api,'回到首页','已确认的数据保留。');return}
   if(op==='latest-edit'){if(api.current()==='156:17106'){const r=data.meals.find(m=>m.id===editRecord);if(r)food={...r}}return editLatestFood(api);}
@@ -398,7 +439,7 @@ export function createGoalApp(){
    go(count===3?PREP:'156:13513',api,'倒计时设为 '+count+' 秒','开始训练前会预留这段准备时间。');return}
   if(op==='manual-training'){return api.note('已选择教练与手动记录','动作识别不可用时仍可跟随示范，完成后核对实际时长。','点击开始跟练。')}
   if(op==='start-training'){
-   seconds=0;savedRun=null;runNotes=[];remaining=count;phase='count';lastTick=performance.now();api.go(TRAIN);drawTraining(api);api.note('准备倒计时 '+count+' 秒','本次跟练压缩为 12 秒演示，便于走完暂停、结束和保存流程。','倒计时结束后开始；可从返回按钮取消。');api.delay(()=>tick(api),1000);return
+   manualReps=0;seconds=0;savedRun=null;runNotes=[];remaining=count;phase='count';lastTick=performance.now();api.go(TRAIN);drawTraining(api);api.note('准备倒计时 '+count+' 秒','本次跟练压缩为 12 秒演示，便于走完暂停、结束和保存流程。','倒计时结束后开始；可从返回按钮取消。');api.delay(()=>tick(api),1000);return
   }
   if(op==='pause-training'){api.cancel();phase='paused';go(PAUSE,api,'训练已暂停','累计时长停在 '+seconds+' 秒，暂停时间不计入本轮。');return}
   if(op==='resume-training'){phase=remaining>0?'count':'running';lastTick=performance.now();api.go(TRAIN);api.note('继续训练','从 '+seconds+' 秒继续累计时长。','可结束并查看回放。');api.delay(()=>tick(api),1000);return}
@@ -426,12 +467,17 @@ export function createGoalApp(){
    api.note(op==='flash'?'闪光灯预览':'镜头预览',on?'已开启样片效果。':'已恢复原样片。',frame.classList.contains('run-camera')?'点击快门开始跟练。':'点击拍照识别。');return
   }
   if(op==='food-camera'){foodFailed=false;if(food.kind!=='croissant')food={meal:meals[day.meal][0],chicken:1,rice:1,veg:0,kind:'croissant'};go(CAMERA,api,'打开饮食取景','相机画面用于本地样片演示，可通过旁边的条件按钮测试成功和失败。');return}
+  if(op.startsWith('pick-')){
+   photoChoice=Number(op.slice(5));api.stage.querySelectorAll('.gd-photo').forEach((p,i)=>p.setAttribute('aria-pressed',String(i===photoChoice)));
+   return;
+  }
+  if(op==='album-next')return action(photoChoice?'food-fail':'recognize',api);
   if(op==='food-album'){food={meal:meals[day.meal][0],chicken:1,rice:1,veg:0,kind:'croissant'};source='album';go('156:16859',api,'从相册选择','确认样片后将进入同一识别与核对流程。');return}
   if(op==='recognize'||op==='food-fail'){
    foodFailed=op==='food-fail';go('156:16900',api,'正在识别这餐','进入等待状态，可取消并保留草稿。');api.delay(()=>{if(foodFailed)go('156:16915',api,'识别失败','样片不够清楚，没有新增饮食记录。');else go(FOOD,api,'识别结果已就绪','示例餐食为可颂三明治和冰咖啡，份量与餐次仍可修改。')},850);return
   }
   if(op==='manual-food'){go('156:16871',api,'手动添加食物','可以绕过照片识别，通过食物名称与克重继续记录。');return}
-  if(op==='manual-next'){if(manual!=='鸡胸肉')return api.note('请核对食物名称','当前演示食物库支持鸡胸肉。','将食物名称改为鸡胸肉，或改用相册样片。');food={meal:meals[day.meal][0],chicken:manualGrams,rice:0,veg:0};go(FINAL,api,'手动餐食已准备','手动输入的鸡胸肉 '+manualGrams+'g 进入最终核对。');return}
+  if(op==='manual-next'){day.meal=api.stage.querySelector('.gd-manual select').selectedIndex;if(manual!=='鸡胸肉')return api.note('请核对食物名称','当前演示食物库支持鸡胸肉。','将食物名称改为鸡胸肉，或改用相册样片。');food={meal:meals[day.meal][0],chicken:manualGrams,rice:0,veg:0};go(FINAL,api,'手动餐食已准备','手动输入的鸡胸肉 '+manualGrams+'g 进入最终核对。');return}
   if(op==='food-final'){go(FINAL,api,'最后核对这餐','确认前可以再次修改餐次与份量。');return}
   if(op==='edit-food'){go(EDIT,api,'修改识别结果','输入后的克重用于最终核对与本机记录。');return}
   if(op.startsWith('meal-')){food.meal=op.slice(5);api.note('餐次改为 '+food.meal,'本次餐食尚未保存。','核对份量后确认记录。');return}
@@ -481,6 +527,7 @@ export function createGoalApp(){
   leave(from,to,api){if(trainingPages.has(from)&&!trainingPages.has(to)&&to!==PAUSE){api.cancel();if(phase==='running'||phase==='count')phase='paused'}},
   pause(api){if(trainingPages.has(api.current())&&(phase==='running'||phase==='count'))action('pause-training',api)},
   dispose(){if(voice)window.speechSynthesis?.cancel()},
-  restore(saved){if(saved&&Array.isArray(saved.meals)&&Array.isArray(saved.training)&&typeof saved.weight==='number')Object.assign(data,saved)}
+  syncTimer(api){for(const b of api.stage.querySelectorAll(".run-timer button"))b.setAttribute("aria-pressed",String(b.dataset.appAction==="count-"+count))},
+  restore(saved){if(saved&&Array.isArray(saved.meals)&&Array.isArray(saved.training)&&typeof saved.weight==='number')Object.assign(data,saved);count=data.settings?.timer||3}
  };
 }

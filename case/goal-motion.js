@@ -1,4 +1,4 @@
-import {prepareGoalBoard} from './goal-profile.js?v=1214h';
+import {prepareGoalBoard} from './goal-profile.js?v=1214j';
 // The exported frames contain both legacy and nested copies of the tab bar.
 const tabs = [
  ['首页','home','M3 10.5 12 3l9 7.5V21H3Z M9 21v-8h6v8'],

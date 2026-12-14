@@ -72,16 +72,16 @@ function dayKey(offset){
  return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),d.getUTCDay()];
 }
 function week(data){
- const dates=Array.from({length:7},(_,i)=>dayKey(i-6));
- const [y,m,d,w]=dates[6],key=[y,m,d].join('/');
+ const offset=(dayKey(0)[3]+6)%7;const dates=Array.from({length:7},(_,i)=>dayKey(i-offset));
+ const [y,m,d,w]=dates[offset],key=[y,m,d].join('/');
  const done=data.checked===key||[...data.training,...data.meals].some(v=>v.date===key);
- return '<div class="gd-today"><div><small>'+m+' 月 '+d+' 日　星期'+'日一二三四五六'[w]+'</small><div>已坚持 <b>'+(150+(done?1:0))+'</b> 天</div></div><button data-app-action="daily-check" aria-pressed="'+done+'">'+(done?'✓ 已打卡':'＋ 今日打卡')+'</button></div><div class="gd-week">'+dates.map((v,i)=>'<div>周'+'日一二三四五六'[v[3]]+'<b>'+v[2]+'</b><em>'+(i<6||done?'✓':'•')+'</em></div>').join('')+'</div>';
+ return '<div class="gd-today"><div><small>'+m+' 月 '+d+' 日　星期'+'日一二三四五六'[w]+'</small><div>已坚持 <b>'+(150+(done?1:0))+'</b> 天</div></div><button data-app-action="daily-check" aria-pressed="'+done+'">'+(done?'✓ 已打卡':'＋ 今日打卡')+'</button></div><div class="gd-week">'+dates.map((v,i)=>'<div class="'+(i===offset?'today':i>offset?'future':'')+'">周'+'日一二三四五六'[v[3]]+'<b>'+v[2]+'</b><em>'+(i<offset||i===offset&&done?'✓':i===offset?'•':'')+'</em></div>').join('')+'</div>';
 }
 function meter(data,today,energy){
  const consumed=1500+data.meals.filter(m=>m.date===today).reduce((s,m)=>s+energy(m),0);
  const burnt=1850+data.training.filter(t=>t.date===today).reduce((s,t)=>s+Math.round(t.seconds/10),0);
  const gap=burnt-consumed,percent=Math.min(100,Math.abs(gap)/4);
- return '<div class="gd-meter"><div><small>今日摄入　/　kcal</small><strong>'+consumed.toLocaleString('en-US')+'</strong><small>已消耗 '+burnt.toLocaleString('en-US')+' kcal</small></div><div class="gd-ring"><svg viewBox="0 0 120 120"><path id="gdArc" d="M24 96 A51 51 0 1 1 96 96" pathLength="100" stroke="#e9ece4"/><path d="M24 96 A51 51 0 1 1 96 96" pathLength="100" stroke="'+(gap>=0?'#f5ae32':'#f17f56')+'" stroke-dasharray="'+percent+' 100"/></svg><b>'+Math.abs(gap)+'</b><small>热量'+(gap>=0?'缺口':'盈余')+'</small></div></div>';
+ return '<div class="gd-meter"><div><small>今日摄入　/　kcal</small><strong>'+consumed.toLocaleString('en-US')+'</strong><small>已消耗 '+burnt.toLocaleString('en-US')+' kcal</small></div><div class="gd-ring"><svg viewBox="0 0 120 120"><path id="gdArc" d="M24 96 A51 51 0 1 1 96 96" pathLength="100" stroke="#e9ece4"/><path d="M24 96 A51 51 0 1 1 96 96" pathLength="100" stroke="'+(gap>=0?'#d6f76a':'#f17f56')+'" stroke-dasharray="'+percent+' 100"/></svg><b>'+Math.abs(gap)+'</b><small>热量'+(gap>=0?'缺口':'盈余')+'</small></div></div>';
 }
 function drag(el,horizontal){
  const key=horizontal?'scrollLeft':'scrollTop',axis=horizontal?'clientX':'clientY';
@@ -109,7 +109,7 @@ export function dayLayout(board,id,data,api,state,today,energy){
  board.classList.add('gd-board');
  let html='';
  if(home){
-  html=week(data)+meter(data,today,energy)+head(0)+'<div class="gd-deck">'+[0,1,2,3].map(i=>{const [cat,title,time,min]=workout[i];return '<button data-app-action="plan-'+i+'" style="--tone:'+tones[glyph[i]]+'">'+art(glyph[i])+'<span>'+time+'</span><b>'+cat+'</b><small>'+min+' 分钟　↗</small></button>'}).join('')+'</div>'+head(1)+'<div class="gd-list">'+meals.map(([cat,title,time,kcal],i)=>'<button data-app-action="menu-'+i+'">'+badge(i+4)+'<div><b>'+title+'</b><small>'+cat+'　·　'+time+'</small></div><strong>'+kcal+' <small>kcal</small></strong><span>›</span></button>').join('')+'</div>';
+  html=week(data)+meter(data,today,energy)+head(0)+'<div class="gd-deck">'+[0,1,2,3].map(i=>{const [cat,title,time,min]=workout[i];return '<button data-app-action="plan-'+i+'" style="--tone:'+tones[glyph[i]]+'">'+art(glyph[i])+'<span>'+time+'</span><b>'+cat+'</b><small>'+min+' 分钟　↗</small></button>'}).join('')+'</div>'+head(1)+'<div class="gd-list">'+meals.map(([cat,title,time,kcal],i)=>'<button data-app-action="menu-'+i+'">'+badge(i+4)+'<div><b>'+title+'</b><small>'+cat+'　·　'+time+'</small></div>'+(data.settings?.compact?'':'<strong>'+kcal+' <small>kcal</small></strong>')+'<span>›</span></button>').join('')+'</div>';
  }else{
   const rows=diet?meals:workout,i=diet?state.meal:state.plan;
   const [category,title,time,value,items,amounts,meta]=rows[i];
@@ -186,4 +186,22 @@ export function planGuide(board,page,current,minutes,api){
   if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
  };
+}
+
+export function preferences(board,prefs,count){
+ board.classList.add('gd-board');
+ const toggle=(key,title,help)=>`<button role="switch" aria-checked="${!!prefs[key]}" data-app-action="pref-${key}"><span>${title}<small>${help}</small></span><i></i></button>`;
+ board.innerHTML=stamp+`<div class="gd-scroll gd-prefs">
+ <div class="gd-today"><button aria-label="返回" data-app-action="prefs-back">‹</button><b>个性设置</b><small>自动保存</small></div>
+ <h4>01　运动跟练</h4><section>
+ <div>准备倒计时<span>${[3,10].map(n=>`<button aria-pressed="${count===n}" data-app-action="pref-${n}">${n} 秒</button>`).join('')}</span></div>
+ ${toggle('manual','手动计次','跟练时可自己点击记录次数')}
+ ${toggle('recording','保留训练录像','仅保存偏好，演示不会录制视频')}</section>
+ <h4>02　首页与饮食</h4><section>
+ ${toggle('compact','隐藏餐食热量','首页只显示餐名和用餐时间')}
+ ${toggle('hideAgent','隐藏小 GO','收起页面上的悬浮助手')}</section>
+ <h4>03　显示与操作</h4><section>
+ ${toggle('reduced','减弱动效','减少页面切换和跟练动画')}
+ <button data-app-action="pref-reset">还原默认偏好<small>保留全部训练和饮食记录</small></button></section>
+ <button class="gd-main" data-app-action="prefs-back">完成</button></div><i class="gd-gesture"></i>`;
 }

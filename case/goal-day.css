@@ -112,3 +112,48 @@
  .goal-studio:not(.quiet) .gd-hint{animation:guide-in .28s ease-out}
  @keyframes guide-in{from{opacity:0;translate:0 10px}}
 }
+.gd-board:not(:has(.gd-details)) .gd-status,.goal-studio .gd-board:not(:has(.gd-details)){background:#f3f4f0!important;color:#242721!important}
+.gd-week div:last-child:not(.today) b{background:#e4e6e1;color:#687161}
+.gd-week .today b{background:#242721;color:#d6f76a}
+.gd-week .future{opacity:.55}
+.gd-week em{color:#487a57}
+.gd-meter{background:#242721;color:#f7f8f2;border:none}
+.gd-meter small{color:#cdd1c5}
+.gd-meter .gd-ring b{color:#d6f76a}
+.gd-meter svg path:first-child{stroke:#41483f}
+.gd-deck button{background:#eafab7}
+.gd-deck button:nth-child(2){background:#d6f76a}
+.gd-deck button:nth-child(3){background:#687161;color:white}
+.gd-deck button:nth-child(3) small{color:#f7f8f2}
+.gd-deck button:last-child{background:#e4e6e1}
+.gd-list i{background:#f3f4f0!important}
+.gd-board .gd-prefs{bottom:12px;mask-image:none;padding-bottom:18px}
+.gd-prefs .gd-today button{margin:0;min-width:42px;padding:0;height:42px;background:white;font:30px Arial}
+.gd-prefs .gd-today b{font-size:23px}
+.gd-prefs h4{margin:24px 0 10px 5px;color:#687161;font-size:14px}
+.gd-prefs section{border-radius:23px;background:white;overflow:hidden;padding:0 17px}
+.gd-prefs section>*{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:78px;font-weight:650}
+.gd-prefs section>*+*{border-top:1px solid #e4e6e1}
+.gd-prefs small{margin-top:4px}
+.gd-prefs section span button{padding:9px 16px;border-radius:24px;background:#f3f4f0;margin-left:4px;font-size:14px}
+.gd-prefs [aria-pressed=true],.gd-prefs [aria-checked=true] i{background:#d6f76a}
+.gd-prefs i{background:#e4e6e1;width:49px;height:29px;display:block;padding:4px}
+.gd-prefs i:after{content:'';display:block;background:#fff;width:21px;height:21px;border-radius:100%;box-shadow:0 1px 4px #24272125}
+.gd-prefs [aria-checked=true] i:after{transform:translateX(20px);background:#242721}
+.gd-prefs .gd-main{width:100%;margin-top:24px;height:55px}
+.gd-blur [data-name="image19"] img{filter:blur(8px);transform:scale(1.09)}
+.gd-entry-back,.gd-counter{position:absolute;z-index:36;border:0;background:#f7f8f2;color:#242721;top:52px;left:22px;border-radius:30px;width:44px;height:44px;font:28px Arial;cursor:pointer}
+.gd-counter{width:170px;left:130px;top:610px;font:bold 16px system-ui;background:#d6f76a}
+.gd-board .gd-scroll small{opacity:1}
+.gd-prefs button[role=switch] i:after{margin:0}
+.gd-prefs button[aria-checked=false] i:after{transform:translateX(0)}
+.gd-manual{position:absolute;inset:265px 0 0;padding:34px 25px;border-radius:34px;background:#f7f8f2;font:500 16px/1.5 "Noto Sans SC",sans-serif;color:#242721;z-index:42}
+.gd-manual strong{display:block;font-size:24px;margin:0 0 25px}
+.gd-manual label{display:block;margin-bottom:16px}
+.gd-manual :is(button,input,select){width:100%;padding:14px 18px;border:0;background:#e4e6e1;border-radius:17px;margin-top:7px;font:inherit;color:inherit;box-sizing:border-box}
+.gd-manual button{border-radius:30px;font-weight:650;cursor:pointer}
+.gd-manual button:first-of-type{background:#d6f76a}
+.gd-photo[aria-pressed=true]{box-shadow:inset 0 0 0 5px #d6f76a}
+.gd-scroll.gd-prefs section button[role=switch] i{display:block;flex:none;width:49px;height:29px;padding:4px}.gd-scroll.gd-prefs section span button[aria-pressed=true]{background:#d6f76a}
+.gd-scroll.gd-prefs [role=switch] i{position:relative}
+.gd-scroll.gd-prefs [role=switch] i:after{position:absolute;left:4px;top:4px;margin:0}

@@ -1,9 +1,9 @@
 import {cameraView,switchesCamera} from './goal-camera.js';
-import {openGoalSheet} from './goal-sheet.js?v=1214h';
+import {openGoalSheet} from './goal-sheet.js?v=1214j';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js?v=1214h';
-import {createEchoApp} from './app-echo.js?v=1214h';
-import {createGoalApp} from './app-goal.js?v=1214h';
+import {dressGoal} from './goal-motion.js?v=1214j';
+import {createEchoApp} from './app-echo.js?v=1214j';
+import {createGoalApp} from './app-goal.js?v=1214j';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -71,6 +71,7 @@ export function mountAppStudio(host,key){
    section.classList.toggle('quiet',reducedMotion());
    dressGoal(stage,current,slot==null?null:Number(slot),changed&&!switchesCamera(lastRendered,current)&&!reducedMotion(),model.data,api);
    cameraView(stage.firstElementChild,current,previous,lastRendered,screenMap["156:13083"],api,reducedMotion());
+   if(stage.querySelector(".run-timer"))model.syncTimer(api);
   }
   for(const button of stage.querySelectorAll('button'))if(!button.dataset.appAction&&!button.dataset.destination&&!button.dataset.hold){button.disabled=true;button.tabIndex=-1}
   section.querySelector('.studio-page').textContent=model.name(current);
