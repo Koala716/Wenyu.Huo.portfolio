@@ -71,7 +71,7 @@
 .goal-studio :is(.run-camera,[data-node-id="156:13083"]) :is([data-name="Back"],[data-name="Flash-off"],.run-settings){background:rgba(248,252,245,.63);border-radius:50%;backdrop-filter:blur(13px) saturate(1.25);box-shadow:inset 0 0 0 1px #ffffff7a;mask-image:none!important}
 .goal-studio .run-camera .run-settings{background:rgba(248,252,245,.63)}
 .goal-studio .run-camera .run-control:has([data-name]){overflow:hidden}
-.gd-today{padding-right:57px}
+.gd-today button{min-width:108px;flex-shrink:0;margin-left:auto}
 .gd-scroll{bottom:85px;padding-bottom:20px;mask-image:linear-gradient(#000 calc(100% - 25px),transparent)}
 .gd-board .gd-scroll::-webkit-scrollbar,.gd-deck::-webkit-scrollbar{display:none}
 .gd-scroll .gd-items small{color:#545e50}
@@ -86,8 +86,29 @@
 .gd-schedule summary{display:flex;align-items:center;gap:13px;padding:13px 16px;min-height:72px;cursor:pointer;list-style:none}
 .gd-schedule summary::-webkit-details-marker{display:none}
 .gd-schedule summary span{display:grid;place-items:center;border-radius:13px;width:39px;height:39px;background:#eef2e8;font:500 16px Outfit,Arial}
-.gd-schedule summary small{margin-left:auto;font-size:14px;color:#52594e}
+.gd-scroll .gd-schedule summary small{margin-left:auto;font-size:14px;color:#454f40;opacity:1}
 .gd-schedule summary i{width:8px;height:8px;border:solid #50564c;border-width:0 1.6px 1.6px 0;border-radius:0;transform:rotate(45deg);margin:0 4px 3px;transition:transform .22s}
 .gd-schedule details[open] summary span{background:#d9f76a}
 .gd-schedule details[open] summary i{transform:rotate(225deg)}
 .gd-schedule details>div{padding:0 14px 16px 68px;font-size:14px;color:#555f51}
+.gd-guide{position:absolute;inset:0;z-index:12}
+.gd-guide button{border:0;cursor:pointer;background:none;padding:0;font:inherit;color:inherit}
+.gd-guide .gd-shade{position:absolute;inset:0;width:100%;height:100%}
+.gd-spot{position:absolute;border:2.5px solid #d9f76a;border-radius:25px;box-shadow:0 0 0 1400px rgb(14 21 15 / 56%);pointer-events:none}
+.gd-hint{position:absolute;left:26px;right:26px;background:#fafbf6;border-radius:26px;padding:18px 21px 17px;box-shadow:0 10px 33px #1018082b}
+.gd-count{font:650 13px Outfit,Arial;color:#59654b;letter-spacing:1px}
+.gd-hint strong{display:block;font-size:22px;margin:9px 0 6px}
+.gd-hint p{font-size:15px;margin:0 0 14px;line-height:1.6;color:#40493b}
+.gd-hint .gd-exit{position:absolute;right:6px;top:4px;width:44px;height:44px;font:25px Arial;color:#495244}
+.gd-options{display:flex;gap:8px}
+.gd-options button{font-size:15px;flex:1;border-radius:24px;height:43px;background:#e8ebdf;font-weight:650}
+.gd-options button:first-child{background:#d9f76a}
+.gd-hint .gd-keep{display:block;margin:10px auto -6px;color:#565e4e;font-size:14px;height:32px}
+.gd-pointer{position:absolute;bottom:-37px;height:37px;left:50%;border-left:2px solid #ddfc78}
+.gd-pointer:after{content:"";display:block;position:absolute;left:-7px;bottom:0;width:10px;height:10px;border:solid #ddfc78;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gd-guided .gd-scroll{mask-image:none;overflow:hidden}
+.gd-guided .gd-schedule summary span{background:#e3f5af}
+@media(prefers-reduced-motion:no-preference){
+ .goal-studio:not(.quiet) .gd-hint{animation:guide-in .28s ease-out}
+ @keyframes guide-in{from{opacity:0;translate:0 10px}}
+}

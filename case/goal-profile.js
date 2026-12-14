@@ -94,7 +94,12 @@ function floatingAgent(board,data,api){
   x=Math.min(378,Math.max(8,a));y=Math.min(792,Math.max(42,b));
   btn.style.left=x+'px';btn.style.top=y+'px';
  }
- place(data.agentPosition?.x??364,data.agentPosition?.y??(board.classList.contains('gd-board')?(board.querySelector('.gd-details')?143:68):226));
+ const check=board.querySelector('.gd-today button');
+ const defaultX=check?244:364,defaultY=check?73:board.querySelector('.gd-details')?143:226;
+ const pos=data.agentPosition;
+ // Keep the daily action accessible when restoring a saved assistant position.
+ if(check&&pos&&pos.x>250&&pos.y<122)place(defaultX,defaultY);
+ else place(pos?.x??defaultX,pos?.y??defaultY);
  if(!api)return;
  const save=()=>{data.agentPosition={x,y};api.persist()};
  btn.onpointerdown=e=>{

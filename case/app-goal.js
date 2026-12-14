@@ -1,4 +1,4 @@
-import {dayLayout,plans,meals,stages} from './goal-day.js?v=1214f';
+import {dayLayout,plans,meals,stages,planGuide} from './goal-day.js?v=1214h';
 const HOME='156:14702',SPORT='156:12876',DIET='156:12994',PROFILE='156:15796',FOOD='156:13105',EDIT='156:13391',FINAL='156:16956',CAMERA='156:13083',PREP='156:13165',TRAIN='156:13201',PAUSE='156:13233',REPLAY='156:13269';
 const labels={
  '20:1201':'个性设置',[HOME]:'首页',[SPORT]:'运动计划',[DIET]:'饮食推荐',[PROFILE]:'个人主页',[CAMERA]:'饮食取景',[FOOD]:'识别结果',[EDIT]:'编辑餐食',[FINAL]:'核对餐食',
@@ -53,6 +53,13 @@ export function createGoalApp(){
   }
  }
  function decorate(page,api){
+  if(['156:14787','156:14919','156:15050','156:17634'].includes(page)){
+   const board=api.stage.firstElementChild;
+   const minutes=page==='156:14919'?previewMinutes:data.minutes;
+   dayLayout(board,SPORT,{...data,minutes},api,{...day,plan:1},today(),energy);
+   planGuide(board,page,data.minutes,minutes,api);
+   return;
+  }
   if([HOME,SPORT,DIET].includes(page)){
    dayLayout(api.stage.firstElementChild,page,data,api,day,today(),energy);
    return;
@@ -123,7 +130,7 @@ export function createGoalApp(){
   if(page==='156:13755'){
    for(const b of root.querySelectorAll('button'))api.bind(b,b.textContent.includes('饮食')||b.ariaLabel==='饮食推荐'?'diet':b.textContent.includes('18:')?'prepare':b.dataset.name?.includes('AI')?'agent':'sport',b.textContent||b.dataset.name);
   }
-  if(['156:14528','156:17634','156:14787','156:14919','156:15050'].includes(page)){
+  if(page==='156:14528'){
    bindText(api,'×','agent-close');
    api.bind(root.querySelector('[data-name="点击背景关闭"]'),'agent-close','关闭');
    bindLabels({'有 30 分钟':'preview-30','只有 15 分钟':'preview-15','再告诉小GO一点吧…':'agent-time','再告诉小GO你的想法…':'agent-time'});
@@ -155,18 +162,6 @@ export function createGoalApp(){
    bindText(api,'时间不多','reason-time');bindText(api,'器械有限','reason-equipment');bindText(api,'动作不舒服','reason-rest');
    bindText(api,'按这些条件，生成新方案 →','preview');
   }
-  if(page==='156:14787'){
-   bindText(api,'就练30分钟','preview');bindText(api,'保持原计划','keep-plan');addToolbar(api,'改为 10 分钟','time-10');addToolbar(api,'改为 30 分钟','time-30');
-  }
-  if(page==='156:17634'){
-   addToolbar(api,'补充可用时间','agent-time');addToolbar(api,'生成并预览方案','preview');
-   for(const p of api.stage.querySelectorAll('p'))if(p.textContent.includes('时间不足'))p.textContent=p.textContent.replace('时间不足',reason);
-  }
-  if(page==='156:14919'){
-   bindText(api,'确认修改','apply-plan');bindText(api,'再补充一下','agent-time');
-   for(const p of api.stage.querySelectorAll('p'))if(p.textContent.includes('40 → 30分钟'))p.textContent=data.minutes+' → '+previewMinutes+' 分钟；'+(previewMinutes===10?'调整为徒手活动。':'划船与飞鸟各减少 1 组。');
-  }
-  if(page==='156:15050'){bindText(api,'开始训练吧','prepare');bindText(api,'完成引导','sport');}
   if(page===PREP||page==='156:13513'){
    bindText(api,'3秒','count-3');bindText(api,'10秒','count-10');bindText(api,'开始跟练','start-training');
    addToolbar(api,'演示识别不可用','manual-training');
@@ -352,7 +347,7 @@ export function createGoalApp(){
   if(op==='video-info')return api.note('未录制个人视频','跟练使用动作示意，未调用摄像头，也没有可删除的视频。','可返回训练总结或保存记录。');
   if(op==='record-meal')return go('156:16832',api,'记录一餐','选择拍照、相册或手动记录。');
   if(op==='agent-close')return go(api.current()==='156:15050'?SPORT:agentOrigin,api);
-  if(op==='agent')agentOrigin=api.current();
+  if(op==='agent'){agentOrigin=api.current();previewMinutes=30;}
   if(op==='agent')return go('156:14528',api,'小 GO 对话','先选择想调整的条件。');
   if(op==='dismiss-ai'){
    const floating=api.stage.querySelector('.go-float');if(floating)floating.hidden=true;
@@ -360,7 +355,7 @@ export function createGoalApp(){
    addToolbar(api,'显示小 GO','restore-ai');return
   }
   if(op==='restore-ai'){api.stage.querySelector('.go-float').hidden=false;return}
-  if(op==='preview-15'||op==='preview-30'){previewMinutes=Number(op.slice(8));return action('preview',api)}
+  if(['preview-10','preview-15','preview-30'].includes(op)){previewMinutes=Number(op.slice(8));return action('preview',api)}
   if(op==='replay')return go(REPLAY,api,'训练回放','查看本次动作和时长。');
   if(op==='settings'){go('20:1201',api,'个性设置','调整本机演示的录像、计次与动效偏好。');return;}
   if(['settings-record','settings-manual','settings-motion'].includes(op)){
@@ -388,11 +383,11 @@ export function createGoalApp(){
    }
    go(op==='reason-time'?'156:14787':'156:17634',api,'提交限制 · '+reason,'原计划仍在首页，接下来先生成一份预览。');return
   }
-  if(op==='agent-time'){go('156:14787',api,'补充今天可用时间','选择今天可以投入的时间。');return}
+  if(op==='agent-time'){if(api.current()===PAUSE)agentOrigin=PAUSE;go('156:14787',api,'补充今天可用时间','选择今天可以投入的时间。');return}
   if(op==='time-10'||op==='time-30'){previewMinutes=op==='time-10'?10:30;return api.note('可用时间设为 '+previewMinutes+' 分钟','现在只记录限制条件，首页计划尚未改变。','点击生成预览或就练30分钟。')}
   if(op==='keep-plan'){go(SPORT,api,'保留原计划','本次建议未应用，原来的 '+data.minutes+' 分钟计划继续生效。');return}
   if(op==='preview'){go('156:14919',api,'先预览调整结果','建议将 '+data.minutes+' 分钟调整为 '+previewMinutes+' 分钟。确认后才替换首页。');return}
-  if(op==='apply-plan'){day.plan=1;day.left=null;activePlan=null;data.previous={minutes:data.minutes,plan:data.plan};data.minutes=previewMinutes;data.plan=previewMinutes===10?'宿舍徒手活动':'上肢力量训练';api.persist();go('156:15050',api,'新计划已应用','当前训练改为 '+data.minutes+' 分钟，运动计划页同步更新。');return}
+  if(op==='apply-plan'){day.plan=1;day.left=null;activePlan=null;data.previous={minutes:data.minutes,plan:data.plan};data.minutes=previewMinutes;data.plan=stages(previewMinutes)[1][1];api.persist();go('156:15050',api,'新计划已应用','当前训练改为 '+data.minutes+' 分钟，运动计划页同步更新。');return}
   if(op==='prepare'){if(api.current()===CAMERA)activePlan=null;return prepare(api)}
   if(op==='count-3'||op==='count-10'){count=op==='count-3'?3:10;
    const timer=api.stage.querySelector('.run-timer');
@@ -466,7 +461,7 @@ export function createGoalApp(){
   if(dest==='156:13451'){action('save-food',api);return true}
   if(dest==='156:13687'){action('save-weight',api);return true}
   if(dest==='156:15050'){action('apply-plan',api);return true}
-  if(dest==='156:14528'||['156:14479','156:14577','156:14626'].includes(dest)){agentOrigin=api.current();go('156:14528',api,'打开小 GO','原计划在确认建议前保持当前值。');return true}
+  if(dest==='156:14528'||['156:14479','156:14577','156:14626'].includes(dest)){agentOrigin=api.current();previewMinutes=30;go('156:14528',api,'打开小 GO','原计划在确认建议前保持当前值。');return true}
   if(dest==='156:17106'){action('record-detail',api);return true}
   if(dest==='156:17091'){action('food-history',api);return true}
   if(dest==='156:16944'){action('save-draft',api);return true}
@@ -474,7 +469,7 @@ export function createGoalApp(){
   if(dest==='156:15796'||dest===HOME||dest===SPORT||dest===DIET){go(dest,api,'进入'+name(dest),'已确认的数据在各个页面同步。');return true}
   return false;
  }
- return {data,home:HOME,name,next,welcome:['GOAL App 已就绪','训练、饮食与体重记录在整个 App 内共享，修改先预览，确认后才保存。','切换运动与饮食，或打开个人主页。'],scenarios:[['今日计划',HOME],['运动跟练',PREP],['饮食推荐',DIET],['AI 改计划','156:14528'],['记录一餐','156:16832'],['身体数据',PROFILE],['更新体重','156:13351'],['饮食历史','156:17091']],scenario(dest,api){go(dest,api,'进入'+name(dest),'从所选入口继续完整流程。')},decorate,action,navigate,
+ return {data,home:HOME,name,next,welcome:['GOAL App 已就绪','训练、饮食与体重记录在整个 App 内共享，修改先预览，确认后才保存。','切换运动与饮食，或打开个人主页。'],scenarios:[['今日计划',HOME],['运动跟练',PREP],['饮食推荐',DIET],['AI 改计划','156:14528'],['记录一餐','156:16832'],['身体数据',PROFILE],['更新体重','156:13351'],['饮食历史','156:17091']],scenario(dest,api){if(dest==='156:14528')return action('agent',api);go(dest,api,'进入'+name(dest),'从所选入口继续完整流程。')},decorate,action,navigate,
   fallback(dest,api,el){const alias=aliases[dest];if(alias){go(alias,api,'进入'+name(alias),'沿当前操作进入对应流程。');return}if(dest==='156:14553'||dest==='156:17965')return action('preview',api);go(HOME,api,'回到今日计划','可以从运动、饮食或个人主页继续。')},
   edit(field,value,api,commit){
    if(field==='manual-name'){manual=value;api.note('搜索食物',value==='鸡胸肉'?'匹配到示例食物鸡胸肉。':'当前示例库支持鸡胸肉，请用此名称继续。','确认克重后核对结果。',commit);return}

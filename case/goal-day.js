@@ -63,7 +63,7 @@ drawings.push(
 );
 function art(i){return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">'+drawings[i]+'</svg>'}
 const tones=['#dcf780','#d7e8fd','#fce1c9','#e5ddf9','#ffe8b5','#e2efc9','#ffe0d3','#fae0ed','#fff1d4','#eff6d8','#fff1db','#e7f5dc','#fff1d4','#e9f4d6','#e4effe','#edebff','#ffeed9'];
-function badge(i){return '<i style="background:'+tones[glyph[i]]+'">'+art(glyph[i])+'</i>'}
+function badge(i){return '<i style="background:'+tones[i]+'">'+art(i)+'</i>'}
 const sections=['运动计划','饮食计划'];
 const head=n=>'<div class="gd-head"><strong>'+sections[n]+'</strong><button data-app-action="'+(n?'diet':'sport')+'">查看详情 <span>›</span></button></div>';
 const stamp='<div class="gd-status"><b>9:41</b><svg width="76" height="16" viewBox="0 0 76 16" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="3" d="M2 12v-2m5 2V8m5 4V6m5 6V3"/><path stroke-width="2" d="M26 6q7-7 14 0m-11 3q4-4 8 0m-5 3h2"/><rect x="50" y="2" width="22" height="12" rx="3"/><rect x="52" y="4" width="18" height="8" rx="1" fill="currentColor"/><path d="M74 7v2"/></svg></div>';
@@ -126,4 +126,64 @@ export function dayLayout(board,id,data,api,state,today,energy){
   drag(deck,true);drag(scroll,false);
   api.addCleanup(()=>{state.left=deck.scrollLeft;state.top=scroll.scrollTop});
  }
+}
+
+// Keep the coach mark aligned to the same action rows used by the live plan.
+export function planGuide(board,page,current,minutes,api){
+ const applied=page==='156:15050',preview=page==='156:14919';
+ const step=applied?3:preview?2:1;
+ const row=stages(minutes)[1],old=stages(current)[1];
+ const cta=(action,label)=>'<button type="button" data-app-action="'+action+'">'+label+'</button>';
+ let title,body,actions;
+ if(applied){
+  title='新计划已生效';
+  body='今天共 '+minutes+' 分钟。'+row[1]+'安排在 '+row[2]+'，共 '+row[3]+' 分钟。';
+  actions=cta('train-plan','开始跟练')+cta('sport','完成引导');
+ }else if(preview){
+  title='预览调整后的训练';
+  body='总时长 '+current+' → '+minutes+' 分钟，无氧 '+old[3]+' → '+row[3]+' 分钟。'+(minutes<=15?'本段采用徒手动作。':'请核对下方动作和组数。');
+  actions=cta('apply-plan','确认修改')+cta('agent-time','重新选择');
+ }else{
+  title='今天能练多久？';
+  body='当前计划共 '+current+' 分钟。选一个时长，先看看下方的无氧训练会怎么变。';
+  actions=cta('preview-30','30 分钟')+cta('preview-15','15 分钟')+cta('preview-10','10 分钟');
+ }
+ board.classList.add('gd-guided');
+ board.querySelector('[data-name="可隐藏AI"]').remove();
+ const scroll=board.querySelector('.gd-scroll');
+ scroll.inert=true;
+ const overlay=document.createElement('div');
+ overlay.className='gd-guide';
+ overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-modal','true');
+ overlay.setAttribute('aria-label',title);
+ overlay.innerHTML='<button class="gd-shade" data-app-action="agent-close" tabindex="-1" aria-label="关闭引导"></button>'+
+  '<div class="gd-spot" aria-hidden="true"></div><div class="gd-hint">'+
+  '<div class="gd-count">GOAL AI　 /　 '+step+' · 3</div>'+
+  '<button class="gd-exit" type="button" data-app-action="agent-close" aria-label="关闭">×</button>'+
+  '<strong>'+title+'</strong><p>'+body+'</p><div class="gd-options">'+actions+'</div>'+
+  (!applied?'<button class="gd-keep" data-app-action="keep-plan">保持原计划</button>':'')+
+  '<span class="gd-pointer" aria-hidden="true"></span></div>';
+ board.append(overlay);
+ const target=scroll.querySelector('.gd-schedule');
+ function place(){
+  const b=board.getBoundingClientRect(),r=target.getBoundingClientRect(),scale=b.width/430;
+  const spot=overlay.querySelector('.gd-spot');
+  const top=(r.top-b.top)/scale-7;
+  Object.assign(spot.style,{top:top+'px',left:((r.left-b.left)/scale-7)+'px',width:(r.width/scale+14)+'px',height:(r.height/scale+14)+'px'});
+  overlay.querySelector('.gd-hint').style.bottom=(932-top+45)+'px';
+ }
+ place();
+ const observer=new ResizeObserver(place);
+ observer.observe(target);observer.observe(scroll.querySelector('.gd-summary'));
+ api.addCleanup(()=>observer.disconnect());
+ const focusable=overlay.querySelectorAll('button:not([tabindex="-1"])');
+ focusable[1].focus({preventScroll:true});
+ overlay.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();api.operation('agent-close')}
+  if(e.key!=='Tab')return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+ };
 }

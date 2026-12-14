@@ -1,4 +1,4 @@
-import {prepareGoalBoard} from './goal-profile.js?v=1214f';
+import {prepareGoalBoard} from './goal-profile.js?v=1214h';
 // The exported frames contain both legacy and nested copies of the tab bar.
 const tabs = [
  ['首页','home','M3 10.5 12 3l9 7.5V21H3Z M9 21v-8h6v8'],
@@ -41,7 +41,7 @@ export function dressGoal(stage,id,from,animate,data,api){
     {transform:'translateY(-6px) scale(1.12)',offset:.72},{transform:'none'}],{duration:510,easing:'ease-in-out'});
   }
  }
- if(!animate)return;
+ if(!animate||board.classList.contains('gd-guided'))return;
  // Move the content in small, coordinated bands; leave phone chrome stationary.
  for(const node of board.children){
   if(node.style.opacity==='0'||node.matches('.go-float,.goal-tabs,[data-name*="Status"],[data-name*="手势条"],[data-name*="状态栏"]'))continue;
