@@ -1,9 +1,9 @@
-import {cameraView,switchesCamera} from './goal-camera.js?v=1214run';
+import {cameraView,switchesCamera} from './goal-camera.js?v=1214m2';
 import {openGoalSheet} from './goal-sheet.js?v=1214j';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js?v=1214j';
+import {dressGoal} from './goal-motion.js?v=1214m2';
 import {createEchoApp} from './app-echo.js?v=1214j';
-import {createGoalApp} from './app-goal.js?v=1214run';
+import {createGoalApp} from './app-goal.js?v=1214m2';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -23,7 +23,7 @@ export function mountAppStudio(host,key){
   if(record){journal.unshift({title,body});journal=journal.slice(0,40);section.querySelector('.studio-journal ol').innerHTML=journal.map(e=>`<li><b>${escapeText(e.title)}</b><p>${escapeText(e.body)}</p></li>`).join('')}
  };
  function cancel(){clearTimeout(job);job=null}
- const api={one,text,findText,stage,section,current:()=>current,note,cancel,
+ const api={reducedMotion,one,text,findText,stage,section,current:()=>current,note,cancel,
   delay(fn,ms){cancel();job=setTimeout(()=>{job=null;if(active)fn()},ms)},
   persist(){try{localStorage.setItem('lisa-interactive-'+key,JSON.stringify({version:1,data:model.data}))}catch{}},
   bind(el,op,label){if(!el)return;el.dataset.appAction=op;el.style.cursor='pointer';el.removeAttribute('href');if(el.tagName!=='BUTTON'){el.setAttribute('role','button');el.tabIndex=0}el.setAttribute('aria-label',label||el.textContent.trim()||model.name(current))},
@@ -44,7 +44,7 @@ export function mountAppStudio(host,key){
     openGoalSheet(stage,screenMap[id],reducedMotion());
     return true;
    }
-   cancel();model.leave?.(current,id,api);if(current&&!replace&&current!==id)stack.push(current);current=id;render();return true},
+   cancel();model.leave?.(current,id,api);if(current&&!replace&&current!==id&&!stage.querySelector('.gd-confirm'))stack.push(current);current=id;render();return true},
   back(){
    if(model.isSession?.(current)){stage.querySelector('[data-app-action]:has([data-name="Back"])')?.click();return}
    const shade=stage.querySelector('.go-dialog > [data-name="点击背景关闭"]');
@@ -60,7 +60,7 @@ export function mountAppStudio(host,key){
   const previous=stage.firstElementChild,changed=lastRendered&&lastRendered!==current;
 
   const origin=echo&&echoOrigin(previous);
-  resources.forEach(f=>f());resources=[];const session=model.isSession?.(current),frame=session?'156:13165':current;stage.innerHTML=screenMap[frame];section.querySelector('.studio-phone').scrollTop=0;
+  resources.forEach(f=>f());resources=[];const session=model.isSession?.(current),frame=session?'156:13165':model.baseFrame?.[current]||current;stage.innerHTML=screenMap[frame];section.querySelector('.studio-phone').scrollTop=0;
   stage.firstElementChild?.classList.add('app-artboard');
   const controls=section.querySelector('.studio-controls');controls.replaceChildren();
   for(const el of stage.querySelectorAll('button'))el.type='button';
@@ -70,7 +70,8 @@ export function mountAppStudio(host,key){
   model.decorate(frame,api);
   if(!echo){
    section.classList.toggle('quiet',reducedMotion());
-   dressGoal(stage,frame,slot==null?null:Number(slot),changed&&!switchesCamera(lastRendered,current)&&!reducedMotion(),model.data,api);
+   dressGoal(stage,frame,slot==null?null:Number(slot),changed&&frame===current&&!switchesCamera(lastRendered,current)&&!reducedMotion(),model.data,api,previous);
+   model.mealDialog(current,api);
    cameraView(stage.firstElementChild,frame,previous,lastRendered,screenMap["156:13083"],api,reducedMotion());
    if(session)model.session(current,api);else if(stage.querySelector(".run-timer"))model.syncTimer(api);
   }
@@ -81,7 +82,7 @@ export function mountAppStudio(host,key){
   lastRendered=current;
  }
  stage.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('button,[role=button]');if(!b||b.closest('.app-transition-old,.goal-tabs,.go-float')||b.dataset.hold||reducedMotion())return;
+  const b=e.target.closest('button,[role=button]');if(!b||b.closest('.app-transition-old,.goal-tabs,.go-float,.gd-board,.gd-confirm')||b.dataset.hold||reducedMotion())return;
   const ripple=document.createElement('i');ripple.className='app-press-ripple';const rect=b.getBoundingClientRect();
   ripple.style.left=((e.clientX-rect.left)*b.offsetWidth/rect.width)+'px';ripple.style.top=((e.clientY-rect.top)*b.offsetHeight/rect.height)+'px';b.append(ripple);
   ripple.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:.4},{transform:'translate(-50%,-50%) scale(4)',opacity:0}],{duration:550,easing:'ease-out'}).finished.then(()=>ripple.remove()).catch(()=>ripple.remove());

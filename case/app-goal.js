@@ -1,5 +1,5 @@
 import {showSession,updateClock} from './goal-session.js';
-import {dayLayout,plans,meals,stages,planGuide,preferences} from './goal-day.js?v=1214j';
+import {dayLayout,plans,meals,stages,planGuide,preferences,mealHistory} from './goal-day.js?v=1214m2';
 const HOME='156:14702',SPORT='156:12876',DIET='156:12994',PROFILE='156:15796',FOOD='156:13105',EDIT='156:13391',FINAL='156:16956',CAMERA='156:13083',PREP='156:13165',TRAIN='156:13201',PAUSE='156:13233',REPLAY='156:13269';
 const labels={
  '20:1201':'个性设置',[HOME]:'首页',[SPORT]:'运动计划',[DIET]:'饮食推荐',[PROFILE]:'个人主页',[CAMERA]:'饮食取景',[FOOD]:'识别结果',[EDIT]:'编辑餐食',[FINAL]:'核对餐食',
@@ -17,7 +17,7 @@ export function createGoalApp(){
  const data={weight:70,minutes:40,plan:'上肢力量训练',meals:[],training:[],previous:null,weights:[]};
  const day={plan:0,meal:0,top:0,left:null};let activePlan=null;
  let manualReps=0;let runNotes=[],agentOrigin=SPORT;
- let draftWeight=70,food={meal:meals[day.meal][0],chicken:1,rice:1,veg:0,kind:'croissant'},editRecord=null,source='camera',seconds=0,count=3,remaining=0,phase='ready',savedRun=null,replayPosition=0,reason='时间不足',previewMinutes=30,duplicate=false,manual='鸡胸肉',manualGrams=150,foodFailed=false,photoChoice=0,voice=null;
+ let draftWeight=70,food={meal:meals[day.meal][0],chicken:1,rice:1,veg:0,kind:'croissant'},editRecord=null,source='camera',seconds=0,count=3,remaining=0,phase='ready',savedRun=null,replayPosition=0,reason='时间不足',previewMinutes=30,manual='鸡胸肉',manualGrams=150,foodFailed=false,photoChoice=0,voice=null;
  const name=id=>labels[id]||'GOAL';
  const next=id=>({
   [HOME]:'选择运动或饮食，或打开小 GO 和个人主页。',[SPORT]:'打开今日训练卡片开始准备，或找小 GO 调整。',[DIET]:'通过相机、相册或手动添加记录一餐。',
@@ -65,11 +65,16 @@ export function createGoalApp(){
    dayLayout(api.stage.firstElementChild,page,data,api,day,today(),energy);
    return;
   }
+  if(page==='156:17091'||page==='156:17106'){
+   const selected=page==='156:17106'&&data.meals.find(m=>m.id===editRecord);
+   mealHistory(api.stage.firstElementChild,data.meals,selected,api,energy,mealText,nutrients);
+   return;
+  }
   refreshData(api);
   bindText(api,'设置','settings');
   if(page===PROFILE)for(const el of api.stage.querySelectorAll('p,button'))if(el.textContent.trim()==='个性设置')api.bind(el.closest('button')||el,'settings','打开个性设置');
   if(page==='20:1201'){preferences(api.stage.firstElementChild,data.settings||{},data.settings?.timer||3);return}
-  if([FOOD,FINAL,'156:13451','156:16900','156:16975'].includes(page))api.stage.firstElementChild.classList.add('gd-blur');
+  if([FOOD,FINAL,'156:13451','156:16900'].includes(page))api.stage.firstElementChild.classList.add('gd-blur');
   latestControls(page,api);
   const root=api.stage.firstElementChild;
   const bindLabels=items=>{for(const [label,op] of Object.entries(items))bindText(api,label,op)};
@@ -91,17 +96,8 @@ export function createGoalApp(){
    api.bind(root.querySelector('[data-name="交互 / 重新拍摄"]'),'food-camera','重新拍摄');
    api.bind(root.querySelector('[data-name="交互 / 手动添加"]'),'manual-food','手动添加');
   }
-  if(page==='156:17106')api.bind(root.querySelector('[data-name="交互 / 编辑当天"]'),'latest-edit','编辑当天');
-  if(page==='156:17091'){
-   const list=root.querySelector('.goal-history-list');
-   list.insertAdjacentHTML('beforeend','<button type="button" data-app-action="manual-food">＋ 补录饮食</button><button type="button" data-app-action="diet">返回今日饮食</button>');
-  }
-  if(page==='156:17459')bindLabels({'核对并保存':'save-training','修改实际完成量':'edit-training'});
   if(page==='156:13687'||page===PROFILE){
    bindLabels({'目标与数据':'weight','记录':'training-history','概览':'profile','个性设置':'settings','训练记录':'training-history','饮食管理':'food-history','身体数据':'weight','当前目标':'sport'});
-  }
-  if(page==='156:13755'){
-   for(const b of root.querySelectorAll('button'))api.bind(b,b.textContent.includes('饮食')||b.ariaLabel==='饮食推荐'?'diet':b.textContent.includes('18:')?'prepare':b.dataset.name?.includes('AI')?'agent':'sport',b.textContent||b.dataset.name);
   }
   if(page==='156:14528'){
    bindText(api,'×','agent-close');
@@ -111,7 +107,6 @@ export function createGoalApp(){
    for(const e of root.querySelectorAll('button'))if(e.textContent.trim()==='×')api.bind(e,'dismiss-ai','隐藏小 GO');
    for(const e of root.querySelectorAll('[data-name="打开AI"]'))api.bind(e,'agent','小 GO 对话');
   }
-  if(['156:17091','156:17106'].includes(page)&&api.stage.firstElementChild?.dataset.figmaNode)return;
   if([FOOD,EDIT,'156:13451'].includes(page)){
    const values=[food.chicken,food.rice,food.veg];
    [...api.stage.querySelectorAll('p')].filter(p=>/^\d+g$/.test(p.textContent)).forEach((p,i)=>{if(i<3)p.textContent=values[i]+'g'});
@@ -159,30 +154,14 @@ export function createGoalApp(){
    api.text('156:16965',food.meal+' · 鸡胸肉饭');api.text('156:16966',mealText(food));api.text('156:16969','约 '+energy(food)+' kcal · 示例估值');
    bindText(api,'确认记录','save-food');bindText(api,'返回核对','edit-food');bindText(api,'修改日期、餐次与份量','edit-food');
   }
-  if(page==='156:16975'){
-   bindText(api,'查看已有记录','food-history');bindText(api,'是，保留两条','save-second-food');bindText(api,'否，返回拍照','food-camera');
-  }
   if(page==='156:13451'){bindText(api,'查看历史','food-history');bindText(api,'撤销这次记录','undo-food');bindText(api,'已记录 ✓','food-history');}
-  if(page==='156:17091'){
-   for(const p of api.stage.querySelectorAll('p'))if(p.textContent.startsWith('日期    '))p.textContent='日期 / 全部记录';
-   const container=api.one('156:17098');if(container){container.classList.add('app-native-list');container.style.maxHeight='250px';container.style.overflow='auto';container.innerHTML=data.meals.length?data.meals.map(m=>'<button type="button" data-app-action="meal-record-'+m.id+'"><b>'+api.escape(m.date)+' · '+api.escape(m.meal)+'</b><small>'+api.escape(mealText(m))+' · '+energy(m)+' kcal</small></button>').join(''):'<p>还没有已保存的餐食。</p>';}
-   const meal=data.meals[0];
-   for(const p of api.stage.querySelectorAll('p')){if(p.textContent.includes('鸡胸肉饭')&&meal)p.textContent=mealText(meal);if(p.textContent.includes('520 kcal')&&meal)p.textContent='约 '+energy(meal)+' kcal'}
-   bindText(api,'查看与修改记录','record-detail');bindText(api,'返回今日饮食','diet');bindText(api,'＋ 补录饮食','manual-food');
-   if(!meal){addToolbar(api,'添加第一餐','food-camera');}
-  }
-  if(page==='156:17106'){
-   const meal=data.meals.find(m=>m.id===editRecord)||data.meals[0];
-   if(meal){for(const p of api.stage.querySelectorAll('p')){if(p.textContent.includes('鸡胸肉饭'))p.textContent=mealText(meal);if(p.textContent.includes('520 kcal'))p.textContent='约 '+energy(meal)+' kcal';}}
-   bindText(api,'编辑份量与时间','record-edit');bindText(api,'删除记录','record-delete');bindText(api,'返回历史','food-history');
-  }
   if(page==='156:17120'){
    replaceField(api,'鸡胸肉    ','chicken','鸡胸肉份量',food.chicken);
    replaceField(api,'米饭    ','rice','米饭份量',food.rice);
    addToolbar(api,'米饭改为 100g','rice-100');addToolbar(api,'米饭改为 150g','rice-150');
    bindText(api,'保存修改','save-edited-food');bindText(api,'取消','record-detail');
   }
-  if(page==='156:17136'){bindText(api,'确认删除','confirm-delete-food');bindText(api,'取消','record-detail');}
+
   if(page==='156:16871'){
    root.querySelector('[data-name="内容 / DMANUAL"]')?.remove();
    root.insertAdjacentHTML('beforeend',`<div class="gd-manual"><strong>手动添加食物</strong>
@@ -251,13 +230,6 @@ export function createGoalApp(){
    hit('返回今日饮食','diet',24,676,382,56);hit('查看饮食历史','food-history',24,741,382,57);hit('撤销该次记录','undo-food',103,803,225,35);
    value(today()+' · '+food.meal+' · '+time(),40,478,341,29,12,'#e4e6e1');value(food.kind==='croissant'?'可颂三明治 '+food.chicken+'份 + 冰咖啡 '+food.rice+'杯':mealText(food),40,506,341,30,16,'#e4e6e1');value('约 '+energy(food)+' kcal',232,534,160,30,17,'#e4e6e1');
   }
-  if(page==='156:17091'){
-   const list=document.createElement('div');list.className='goal-history-list';list.style.cssText='position:absolute;left:24px;top:155px;width:382px;height:645px;overflow:auto;z-index:20;border-radius:24px;background:#e4e6e1;padding:15px;box-sizing:border-box;color:#242721';
-   list.innerHTML='<h3 style="font-size:21px;margin:5px 0 20px">已确认的饮食记录</h3>'+(data.meals.length?data.meals.map(m=>`<button type="button" data-app-action="meal-record-${m.id}" style="display:block;width:100%;padding:20px 14px;border:0;border-radius:18px;background:#f8f9f5;color:#242721;text-align:left;margin:12px 0;font-size:15px;line-height:1.7"><strong>${api.escape(m.date+' · '+m.meal)}</strong><br>${api.escape(mealText(m))}<br>${energy(m)} kcal</button>`).join(''):'<p>还没有已保存的餐食。</p>');root.append(list);
-  }
-  if(page==='156:17106'){
-   const r=data.meals.find(m=>m.id===editRecord)||data.meals[0];if(r){const box=document.createElement('div');box.style.cssText='position:absolute;left:24px;top:172px;width:382px;min-height:405px;background:#f8f9f5;border-radius:24px;padding:28px;box-sizing:border-box;z-index:20;color:#242721;font-size:17px;line-height:2';box.innerHTML='<h3 style="font-size:24px">'+api.escape(r.meal)+'</h3><p>'+api.escape(r.date+' '+r.time)+'</p><p>'+api.escape(mealText(r))+'</p><strong>'+energy(r)+' kcal</strong>';root.append(box);hit('编辑份量','latest-edit',24,610,382,54).style.background='#d6f76a';const edit=root.lastElementChild;edit.textContent='编辑份量';const del=hit('删除记录','record-delete',24,680,382,54);del.textContent='删除记录';del.style.background='#e4e6e1';}
-  }
   if(['156:16915','156:16859','156:16944'].includes(page)){
    if(page==='156:16859'){bindText(api,'选择照片并上传','recognize');addToolbar(api,'选择照片并识别','recognize')}
    if(page==='156:16915'){addToolbar(api,'重新拍照','food-camera');addToolbar(api,'手动添加','manual-food')}
@@ -296,15 +268,41 @@ export function createGoalApp(){
   drawTraining(api);if(seconds>=12)return endTraining(api);api.delay(()=>tick(api),1000);
  }
  function endTraining(api){api.cancel();phase='ended';replayPosition=0;if(!seconds){go(SPORT,api,'已取消准备','训练尚未开始，不生成训练记录。');return}go(REPLAY,api,'本轮训练已结束','本次累计 '+seconds+' 秒，处于回放与核对阶段，点击保存后写入记录。')}
+ // The exported confirmation frames contain flattened, outdated copies of the dashboard.
+ const baseFrame={'156:16975':HOME,'156:17136':'156:17106','156:13755':SPORT};
+ function mealDialog(id,api){
+  const duplicate=id==='156:16975';
+  if(!duplicate&&id!=='156:17136')return;
+  const board=api.stage.firstElementChild;
+  const record=data.meals.find(m=>m.id===editRecord);
+  for(const el of board.children)el.inert=true;
+  const modal=document.createElement('div');
+  modal.className='gd-confirm';
+  modal.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="meal-heading">
+   <small>GOAL　/　饮食记录</small>
+   <h2 id="meal-heading">${duplicate?'可能重复记录':'确认删除这餐？'}</h2>
+   <div class="gd-receipt"><strong>${duplicate?'已有记录':'即将删除'}</strong>
+   <span>${record?api.escape((record.date===today()?'今天':record.date)+' '+record.time):''}</span>
+   <p>${api.escape(mealText(record||food))}</p></div>
+   <p>${duplicate?'餐次和份量相同。如果是另一份，可以保留两条。':'删除后会重新计算当天摄入，记录无法恢复。'}</p>
+   ${duplicate?'<button data-app-action="record-detail">查看已有记录</button>':''}
+   <button class="gd-commit" data-app-action="${duplicate?'save-second-food':'confirm-delete-food'}">${duplicate?'是，保留两条':'确认删除'}</button>
+   <button data-app-action="${duplicate?'food-camera':'record-detail'}">${duplicate?'否，返回拍照':'取消'}</button>
+  </section>`;
+  board.append(modal);
+  modal.onkeydown=e=>{if(e.key==='Escape')api.back()};
+  modal.tabIndex=-1;modal.focus({preventScroll:true});
+ }
  function foodComplete(api,allowDuplicate=false){
-  const previous=data.meals.find(m=>m.date===today()&&m.meal===food.meal&&m.chicken===food.chicken&&m.rice===food.rice&&m.veg===food.veg);
-  if(previous&&!allowDuplicate){duplicate=true;go('156:16975',api,'检测到相似餐食','同一天同一餐次已有相同份量。需要主动确认才会新增。');return}
+  const previous=data.meals.find(m=>m.date===today()&&m.meal===food.meal&&m.kind===food.kind&&m.chicken===food.chicken&&m.rice===food.rice&&m.veg===food.veg);
+  if(previous&&!allowDuplicate){editRecord=previous.id;go('156:16975',api,'检测到相似餐食','同一天同一餐次已有相同份量。需要主动确认才会新增。');return}
   const entry={...food,id:Date.now().toString(36),date:today(),time:time()};data.meals.unshift(entry);editRecord=entry.id;api.persist();go('156:13451',api,'餐食记录已保存','今日饮食与历史同步增加一条记录，份量为 '+mealText(entry)+'。');
  }
  function action(op,api){
   if(op==='daily-check'){data.checked=today();api.persist();api.render();api.note('今日已打卡','今天的打卡已保存。','继续查看今日计划。');return}
   if(op.startsWith('plan-')||op.startsWith('menu-')){
    const diet=op.startsWith('menu-'),index=Number(op.slice(5));
+   if(api.current()===(diet?DIET:SPORT)&&day[diet?'meal':'plan']===index)return;
    day[diet?'meal':'plan']=index;
    const dest=diet?DIET:SPORT;
    if(api.current()===dest)api.render();else go(dest,api,'查看'+(diet?meals:plans)[index][0]+'计划','点击上方圆形分类可以切换计划。');
@@ -334,7 +332,12 @@ export function createGoalApp(){
    if(key==='reset'){data.settings={};count=3}
    else if(['3','10'].includes(key))count=data.settings.timer=Number(key);
    else data.settings[key]=!data.settings[key];
-   api.persist();api.render();api.note('偏好已保存','只在本机生效。');return;
+   api.persist();
+   const prefs=api.stage.querySelector('.gd-prefs');
+   api.section.classList.toggle('quiet',api.reducedMotion());
+   for(const el of prefs.querySelectorAll('[role=switch]'))el.setAttribute('aria-checked',String(!!data.settings[el.dataset.appAction.slice(5)]));
+   for(const el of prefs.querySelectorAll('[aria-pressed]'))el.setAttribute('aria-pressed',String(el.dataset.appAction==='pref-'+(data.settings.timer||3)));
+   api.note('偏好已保存','只在本机生效。');return;
   }
   if(op==='home'){activePlan=null;go(HOME,api,'回到首页','已确认的数据保留。');return}
   if(op==='latest-edit'){if(api.current()==='156:17106'){const r=data.meals.find(m=>m.id===editRecord);if(r)food={...r}}return editLatestFood(api);}
@@ -452,7 +455,7 @@ export function createGoalApp(){
   if(dest==='156:15796'||dest===HOME||dest===SPORT||dest===DIET){go(dest,api,'进入'+name(dest),'已确认的数据在各个页面同步。');return true}
   return false;
  }
- return {session,isSession:id=>trainingPages.has(id)||[PAUSE,REPLAY,'156:13616','156:17474','156:17506','156:17459'].includes(id),data,home:HOME,name,next,welcome:['GOAL App 已就绪','训练、饮食与体重记录在整个 App 内共享，修改先预览，确认后才保存。','切换运动与饮食，或打开个人主页。'],scenarios:[['今日计划',HOME],['运动跟练',PREP],['饮食推荐',DIET],['AI 改计划','156:14528'],['记录一餐','156:16832'],['身体数据',PROFILE],['更新体重','156:13351'],['饮食历史','156:17091']],scenario(dest,api){if(dest==='156:14528')return action('agent',api);go(dest,api,'进入'+name(dest),'从所选入口继续完整流程。')},decorate,action,navigate,
+ return {baseFrame,mealDialog,session,isSession:id=>trainingPages.has(id)||[PAUSE,REPLAY,'156:13616','156:17474','156:17506','156:17459'].includes(id),data,home:HOME,name,next,welcome:['GOAL App 已就绪','训练、饮食与体重记录在整个 App 内共享，修改先预览，确认后才保存。','切换运动与饮食，或打开个人主页。'],scenarios:[['今日计划',HOME],['运动跟练',PREP],['饮食推荐',DIET],['AI 改计划','156:14528'],['记录一餐','156:16832'],['身体数据',PROFILE],['更新体重','156:13351'],['饮食历史','156:17091']],scenario(dest,api){if(dest==='156:14528')return action('agent',api);go(dest,api,'进入'+name(dest),'从所选入口继续完整流程。')},decorate,action,navigate,
   fallback(dest,api,el){const alias=aliases[dest];if(alias){go(alias,api,'进入'+name(alias),'沿当前操作进入对应流程。');return}if(dest==='156:14553'||dest==='156:17965')return action('preview',api);go(HOME,api,'回到今日计划','可以从运动、饮食或个人主页继续。')},
   edit(field,value,api,commit){
    if(field==='manual-name'){manual=value;api.note('搜索食物',value==='鸡胸肉'?'匹配到示例食物鸡胸肉。':'当前示例库支持鸡胸肉，请用此名称继续。','确认克重后核对结果。',commit);return}

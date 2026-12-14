@@ -8,7 +8,7 @@ const tabs = [
 const cameraPages = new Set(['13083','13105','13391','16900','16956','16975','13451','17267']);
 const profilePages = new Set(['15796','13687','17091','17106','17120','17136']);
 const spring = 'cubic-bezier(.22,.78,.26,1)';
-export function dressGoal(stage,id,from,animate,data,api){
+export function dressGoal(stage,id,from,animate,data,api,previous){
  const board=stage.firstElementChild;
  prepareGoalBoard(board,id,data,api);
  // Training exports use a nameless Frame with three text glyphs.
@@ -31,17 +31,30 @@ export function dressGoal(stage,id,from,animate,data,api){
   if(animate && from!=null && from!==slot){
    const dx=(from-slot)*115;
    const pill=bar.firstElementChild;
-   const pose=(x,w,h,y=0)=>({transform:`translate(${x}px,${y}px) scale(${w},${h})`});
-   pill.animate([pose(dx,1,1),{...pose(dx*.96,.37,.86,5),offset:.24},
-    {...pose(dx*.44,.56,.72,6),offset:.48},{...pose(0,.39,1.04,-4),offset:.7},
-    {...pose(0,1.04,.96),offset:.9},pose(0,1,1)],{duration:510,easing:'ease-in-out'});
-   const icons=bar.querySelectorAll('svg');
-   icons[from].animate([{color:'#252a23'},{transform:'translateY(6px) scale(.66)'},{transform:'none'}],{duration:285});
-   icons[slot].animate([{transform:'none',color:'#94968c'},{transform:'translateY(7px) scale(.58)',offset:.45,color:'#94968c'},
-    {transform:'translateY(-6px) scale(1.12)',offset:.72},{transform:'none'}],{duration:510,easing:'ease-in-out'});
+   pill.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:195,easing:'ease-out'});
   }
  }
- if(!animate||board.classList.contains('gd-guided'))return;
+ if(board.classList.contains('gd-guided')||api?.reducedMotion?.())return;
+ const detail=board.querySelector('.gd-details'),prefs=board.querySelector('.gd-prefs');
+ const reveal=(node,x=0,y=7,delay=0)=>node?.animate(
+  [{opacity:0,translate:x+'px '+y+'px'},{opacity:1,translate:'0 0'}],
+  {duration:175,delay,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'});
+ if(prefs||detail){
+  const before=previous?.querySelector('.gd-cats [aria-pressed=true]');
+  const selected=detail?.querySelector('.gd-cats [aria-pressed=true]');
+  if(!animate&&(!before||!selected||before.dataset.appAction===selected.dataset.appAction))return;
+  if(prefs){
+   reveal(prefs.querySelector('.gd-today'));
+   prefs.querySelectorAll('section').forEach((el,j)=>reveal(el,0,8,j*18));
+  }else{
+   const direction=before?Math.sign(selected.dataset.appAction.slice(5)-before.dataset.appAction.slice(5)):0;
+   reveal(detail.querySelector('.gd-summary'),direction*10,4);
+   selected.querySelector('i').animate([{scale:'.93'},{scale:'1'}],{duration:155,easing:'ease-out'});
+   detail.querySelectorAll('.gd-schedule,.gd-items,.gd-macros,.gd-main').forEach((el,j)=>reveal(el,direction*12,6,j*15));
+  }
+  return;
+ }
+ if(!animate)return;
  // Move the content in small, coordinated bands; leave phone chrome stationary.
  for(const node of board.children){
   if(node.style.opacity==='0'||node.matches('.go-float,.goal-tabs,[data-name*="Status"],[data-name*="手势条"],[data-name*="状态栏"]'))continue;

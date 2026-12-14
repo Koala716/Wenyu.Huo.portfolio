@@ -205,3 +205,25 @@ export function preferences(board,prefs,count){
  <button data-app-action="pref-reset">还原默认偏好<small>保留全部训练和饮食记录</small></button></section>
  <button class="gd-main" data-app-action="prefs-back">完成</button></div><i class="gd-gesture"></i>`;
 }
+
+export function mealHistory(board,records,selected,api,energy,mealText,nutrients){
+ board.classList.add('gd-board');
+ const back=selected?'food-history':'diet';
+ const row=m=>`<button data-app-action="meal-record-${api.escape(m.id)}">${badge(m.kind==='croissant'?4:5)}<div><b>${api.escape(mealText(m))}</b><small>${api.escape(m.date+'　'+m.time)}</small></div><strong>${energy(m)} <small>kcal</small></strong><span>›</span></button>`;
+ const header=`<div class="gd-history-head"><button aria-label="返回" data-app-action="${back}">‹</button>${selected?'餐食详情':'饮食历史'}</div>`;
+ let body;
+ if(selected){
+  const m=selected,n=nutrients(m);
+  body=`<section class="gd-record"><small>${api.escape(m.date+'　/　'+m.time)}</small>
+   <h2>${api.escape(m.meal)}</h2>${badge(m.kind==='croissant'?4:5)}
+   <strong>${energy(m)} kcal</strong><p>${api.escape(mealText(m).split(' · ').pop())}</p></section>
+   <div class="gd-macros"><div>蛋白质<b>${n.protein} g</b></div><div>碳水<b>${n.carbs} g</b></div><div>脂肪<b>${n.fat} g</b></div></div>
+   <button class="gd-main" data-app-action="latest-edit">编辑份量</button>
+   <button class="gd-main gd-remove" data-app-action="record-delete">删除记录</button>`;
+ }else{
+  body=`<div class="gd-head"><strong>已记录 ${records.length} 餐</strong><button data-app-action="manual-food">＋ 补录饮食</button></div>
+   <div class="gd-list">${records.map(row).join('')}</div>
+   <button class="gd-main" data-app-action="record-meal">${records.length?'记录下一餐':'记录第一餐'}</button>`;
+ }
+ board.innerHTML=stamp+'<div class="gd-scroll gd-history">'+header+body+'</div><div data-name="底部导航"></div><i class="gd-gesture"></i>';
+}

@@ -41,7 +41,7 @@
 .gd-board .goal-tabs{z-index:4}
 .gd-board:has(.gd-details) .gd-status{background:#222d24;color:white}
 .gd-details{isolation:isolate;padding-top:6px}
-.gd-curve{position:absolute;z-index:-1;top:0;left:-25%;width:150%;height:227px;border-radius:0 0 50% 50%;background:#222d24}
+.gd-curve{position:absolute;z-index:-1;top:0;left:0;width:100%;height:227px;clip-path:ellipse(75% 100% at 50% 0);background:#222d24}
 .gd-bar{color:white;justify-content:center;gap:4px;height:50px}
 .gd-bar button{padding:9px 20px;border-radius:30px;font-weight:600}
 .gd-bar button:first-child{position:absolute;left:20px;padding:0;font:32px/38px Arial;width:40px;background:#ffffff18}
@@ -157,3 +157,41 @@
 .gd-scroll.gd-prefs section button[role=switch] i{display:block;flex:none;width:49px;height:29px;padding:4px}.gd-scroll.gd-prefs section span button[aria-pressed=true]{background:#d6f76a}
 .gd-scroll.gd-prefs [role=switch] i{position:relative}
 .gd-scroll.gd-prefs [role=switch] i:after{position:absolute;left:4px;top:4px;margin:0}
+.goal-studio .gd-confirm{position:absolute;inset:0;z-index:120;display:grid;place-items:center;background:#0c130f68;color:#242821;font:500 16px/1.55 "Noto Sans SC",system-ui,sans-serif}
+.gd-confirm section{width:394px;background:#f8f9f5;border-radius:28px;padding:27px 22px 13px;box-sizing:border-box;box-shadow:0 16px 48px #12170f24}
+.gd-confirm small{color:#6b7365;font-weight:700}
+.gd-confirm h2{font-size:26px;margin:10px 0 20px}
+.gd-confirm .gd-receipt{border-radius:19px;padding:16px;background:#e6e9e2}
+.gd-receipt span{float:right;font-size:14px;color:#555f50}
+.gd-receipt p{margin:7px 0 0;font-size:15px}
+.gd-confirm section>p{margin:18px 3px;color:#52594c}
+.gd-confirm button{display:block;width:100%;height:51px;cursor:pointer;border:none;background:transparent;font:inherit;color:inherit;border-radius:30px}
+.gd-confirm .gd-commit{background:#d9f76a;font-weight:700;height:56px}
+.gd-confirm [data-app-action=confirm-delete-food]{background:#242921;color:white}
+@keyframes gd-rise{from{translate:0 14px;opacity:0}}
+@keyframes gd-dim{from{background-color:transparent}}
+@media(prefers-reduced-motion:no-preference){
+ .goal-studio:not(.quiet) .gd-confirm{animation:gd-dim .15s ease-out}
+ .goal-studio:not(.quiet) .gd-confirm section{animation:gd-rise .19s cubic-bezier(.2,.7,.25,1)}
+ .goal-studio:not(.quiet) .gd-prefs :is(i,i:after,button){transition:transform .16s ease-out,background-color .15s}
+ .goal-studio:not(.quiet) :is(.gd-scroll,.gd-confirm) button{transition:scale .12s ease-out,background-color .15s}
+ .goal-studio:not(.quiet) :is(.gd-scroll,.gd-confirm) button:active{scale:.975}
+ .goal-studio:not(.quiet) .gd-schedule details::details-content{interpolate-size:allow-keywords;block-size:0;overflow:hidden;transition:block-size .17s ease-out,content-visibility .17s allow-discrete}
+ .goal-studio:not(.quiet) .gd-schedule details[open]::details-content{block-size:auto}
+}
+.goal-studio.quiet .gd-schedule summary i{transition:none}
+.gd-history-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-size:22px;font-weight:700;margin-bottom:24px}
+.gd-history-head button{background:white;height:44px;border-radius:50%;font:32px Arial}
+.gd-history .gd-main{margin-top:18px}
+.gd-history .gd-remove{background:#e4e7e0}
+.gd-history .gd-list{height:auto;margin-bottom:16px}
+.gd-history .gd-list button{font-size:14px;min-height:94px;height:auto;padding:12px 0}
+.gd-record{background:#242b22;color:white;text-align:center;padding:24px;border-radius:26px;margin-bottom:16px}
+.gd-record small{color:#c8d0c2}
+.gd-record h2{margin:12px 0}
+.gd-record i{width:84px;height:84px;border-radius:50%;margin:0 auto 14px}
+.gd-record strong{font:600 34px Outfit,Arial;color:#d9f76a}
+.gd-record p{margin:12px 0}
+.studio-stage .gd-confirm:focus-visible{outline:none!important}
+.goal-studio .gd-details{overflow-x:hidden;padding-bottom:110px}
+.goal-studio .gd-record h2{font:700 26px/1.4 system-ui,sans-serif;letter-spacing:0}
