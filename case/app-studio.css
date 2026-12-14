@@ -38,7 +38,6 @@
 .app-event-list{font:400 14px/1.5 'Outfit',Arial,sans-serif;overscroll-behavior:contain;padding-right:7px}
 .app-event-list article{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid #d5d5da}.app-event-list article>div{display:grid;gap:4px}.app-event-list time{font:500 12px ui-monospace,monospace}.app-event-list small{font-size:12px;color:#65636b}
 .app-hold-target{position:absolute;left:121px;top:134px;width:186px;height:186px;border-radius:50%;border:0;background:conic-gradient(#ffe4df88 var(--progress,0deg),transparent 0);touch-action:none;user-select:none}
-.app-session-strip{position:absolute;left:24px;top:55px;right:24px;background:#d9f85a;color:#242721;min-height:32px;border-radius:12px;padding:7px 11px;font:600 13px Arial;display:flex;justify-content:space-between;gap:8px;z-index:5}
 .app-coach-animation{position:absolute;left:48px;top:290px;width:210px;height:150px;color:#d9f85a;pointer-events:none}
 .app-form-label{font:500 13px system-ui;color:#22291f}.app-native-control{height:40px;border:1px solid #c5cbbe;background:#fff;border-radius:10px;font:500 15px system-ui;color:#20261b;padding:7px 10px}
 .studio-enlarged .studio-phone{width:min(430px,100%);min-width:0}.studio-enlarged .studio-layout{grid-template-columns:minmax(300px,430px) minmax(260px,1fr);align-items:start}.studio-enlarged .studio-notes{position:sticky;top:90px;align-self:start}
@@ -57,8 +56,6 @@
 .app-live-ring{position:absolute;inset:0;width:382px;height:382px;pointer-events:none}
 .app-live-ring circle{transition:stroke-dashoffset .16s ease-out}
 .app-live-knob{transition:left .14s ease-out,top .14s ease-out}
-.app-train-figure{position:absolute;left:48px;top:275px;width:220px;height:210px;pointer-events:none;z-index:3;filter:drop-shadow(0 7px 6px #0002)}
-.app-train-counter{position:absolute;left:45px;top:508px;background:#d9f85a;color:#151b10;border:2px solid #303a25;border-radius:13px;padding:7px 12px;font:700 14px system-ui;z-index:4}
 .app-replay-head{position:absolute;left:24px;right:24px;top:135px;border-radius:18px;background:#d9f85a;color:#1e2718;font:650 14px system-ui;padding:8px 12px;text-align:center}
 @media(prefers-reduced-motion:reduce){.app-live-ring circle,.app-live-knob{transition:none}}
 
@@ -106,8 +103,6 @@
  body:not(.motion-paused) .echo-studio [data-name="Breathing"]>[data-name="Ellipse"]{animation:echo-rest 6s ease-in-out infinite}
 }
 @keyframes echo-rest{50%{scale:1.075;opacity:.74}}
-.goal-studio .app-session-strip{left:84px;right:84px;pointer-events:none}
-.goal-studio .app-train-figure,.goal-studio .app-train-counter{pointer-events:none}
 .goal-run-field{width:155px;border:0;border-bottom:1px solid #a3b087;background:transparent;color:#252a23;font:inherit}
 .goal-history-list>button{border:none;border-radius:18px;padding:12px 18px;margin:6px;background:#f8f9f5;color:#252a23;cursor:pointer}
 .goal-flip [data-name="Food-photo"]{scale:-1 1}
@@ -209,3 +204,40 @@
 @property --camera-offset{syntax:'<length>';inherits:true;initial-value:0px}
 .goal-mode.cam-swap::before{content:"";position:absolute;inset:5px auto 5px 8px;width:80px;border-radius:20px;background:#d9f76a;translate:var(--camera-offset) 0}
 .goal-mode.cam-swap button[aria-pressed]{background:transparent;position:relative;transition:color .25s}
+/* GOAL training shares the camera's 430 × 932 coordinate system. */
+.session-panel{position:absolute;inset:0;pointer-events:none;color:#fff;text-align:center;font:500 16px Outfit,system-ui,sans-serif}
+.session-panel :is(button,input){pointer-events:auto;cursor:pointer}
+.session-panel button,.session-clock{background:#181e19ba;backdrop-filter:blur(16px);border-radius:40px;color:white;border:0;padding:12px 20px;font:600 15px Outfit,system-ui,sans-serif}
+.session-panel button.primary{background:#d9f76a;color:#252a23}
+.session-panel button:active{scale:.96}
+.session-clock,.session-count,.session-plan,.session-tools,.session-actions,.session-more,.session-panel strong,.session-details,.session-panel output{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.session-clock{top:137px;font-size:18px;font-variant-numeric:tabular-nums;color:#d9f76a;padding:10px 28px}
+.session-count{top:350px;font-size:94px;font-weight:700;text-shadow:0 3px 24px #0007}
+.session-plan{top:642px;font-size:24px;font-weight:700;text-shadow:0 1px 8px #000}
+.session-tools,.session-actions,.session-more{display:flex;gap:12px;top:694px}
+.session-actions{width:382px;top:762px}
+.session-actions button{flex:1;height:60px;font-size:17px}
+.session-summary .run-photo{filter:blur(26px);scale:1.18}
+.session-summary .run-shade{background:linear-gradient(#171d1d77,#171d1dbb 65%,#121610)}
+.session-panel strong{top:74px;font-size:22px}
+.route-image{position:absolute;left:38px;top:136px;width:354px;height:443px;overflow:hidden;border-radius:26px;box-shadow:0 0 0 1px #fff4,0 12px 42px #0003}
+.route-image img{display:block;width:100%;height:100%;object-fit:cover}
+.session-details{top:601px;left:28px;transform:none;text-align:left}
+.session-details h3{margin:0 0 5px;font-size:21px}
+.session-details span{font-size:14px;color:#ffffffcc}
+.session-more{top:607px;right:22px;left:auto;transform:none}
+.session-more button{background:#ffffff20;font-size:14px;padding:12px 14px}
+.session-panel .app-range{left:26px;width:378px;bottom:auto;top:678px;accent-color:#d9f76a}
+.session-panel output{top:717px;font-size:14px}
+.session-full .route-image{width:424px;left:3px;top:119px;height:530px}
+.session-full .session-details,.session-full .session-more{top:650px}
+.session-full .session-details span{display:none}
+.session-full .app-range{top:698px}
+.session-full output{top:734px}
+.session-edit .route-image{height:250px;width:200px;left:115px}
+.session-edit .session-details{top:402px}
+.session-fields{position:absolute;top:478px;left:24px;width:382px;padding:6px 18px;background:#181e198a;border-radius:22px;backdrop-filter:blur(15px)}
+.session-fields label{display:flex;align-items:center;justify-content:space-between;height:61px}
+.session-fields input{width:200px;cursor:text;border-radius:20px;background:#ffffff22;color:white;text-align:right;padding:9px 12px;font:inherit;border:0}
+.session-fields input::placeholder{color:#fffb}
+.session-panel:not(:has(.app-range)) .session-more{top:687px;left:50%;right:auto;transform:translateX(-50%)}

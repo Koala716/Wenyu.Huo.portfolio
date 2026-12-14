@@ -55,16 +55,12 @@ export function cameraView(board,id,previous,last,markup,api,reduce){
  album.classList.add('run-album');
  const picker=document.createElement('input');
  picker.type='file';picker.accept='image/*';picker.hidden=true;
- let url;
  album.onclick=()=>picker.click();
  picker.onchange=()=>{
   if(!picker.files.length)return;
-  if(url)URL.revokeObjectURL(url);
-  url=URL.createObjectURL(picker.files[0]);image.src=url;
-  album.style.backgroundImage='url("'+url+'")';
+  const reader=new FileReader();reader.onload=()=>{image.src=reader.result;album.style.backgroundImage='url('+reader.result+')'};reader.readAsDataURL(picker.files[0]);
   api.note('已选择运动照片','照片仅在本机预览，不会上传。','点击快门开始跟练。');
  };
- api.addCleanup(()=>{if(url)URL.revokeObjectURL(url)});
  button('start-training','开始跟练','Shutter',168,727,94);
  button('flip','翻转镜头','Switch-camera',330,749,50);
  board.insertAdjacentHTML('beforeend','<div class="run-labels"><span>相册</span><span>开始跟练</span><span>翻转</span></div><i class="run-home"></i>');

@@ -1,9 +1,9 @@
-import {cameraView,switchesCamera} from './goal-camera.js';
+import {cameraView,switchesCamera} from './goal-camera.js?v=1214run';
 import {openGoalSheet} from './goal-sheet.js?v=1214j';
 import {animateEcho,echoOrigin} from './echo-motion.js';
 import {dressGoal} from './goal-motion.js?v=1214j';
 import {createEchoApp} from './app-echo.js?v=1214j';
-import {createGoalApp} from './app-goal.js?v=1214j';
+import {createGoalApp} from './app-goal.js?v=1214run';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;
@@ -46,6 +46,7 @@ export function mountAppStudio(host,key){
    }
    cancel();model.leave?.(current,id,api);if(current&&!replace&&current!==id)stack.push(current);current=id;render();return true},
   back(){
+   if(model.isSession?.(current)){stage.querySelector('[data-app-action]:has([data-name="Back"])')?.click();return}
    const shade=stage.querySelector('.go-dialog > [data-name="点击背景关闭"]');
    if(shade){shade.click();return}
    cancel();const id=stack.pop()||model.home;model.leave?.(current,id,api);current=id;render();note('返回'+model.name(id),'已确认的数据保留在本次 App 中。',model.next(id));},
@@ -59,19 +60,19 @@ export function mountAppStudio(host,key){
   const previous=stage.firstElementChild,changed=lastRendered&&lastRendered!==current;
 
   const origin=echo&&echoOrigin(previous);
-  resources.forEach(f=>f());resources=[];stage.innerHTML=screenMap[current];section.querySelector('.studio-phone').scrollTop=0;
+  resources.forEach(f=>f());resources=[];const session=model.isSession?.(current),frame=session?'156:13165':current;stage.innerHTML=screenMap[frame];section.querySelector('.studio-phone').scrollTop=0;
   stage.firstElementChild?.classList.add('app-artboard');
   const controls=section.querySelector('.studio-controls');controls.replaceChildren();
   for(const el of stage.querySelectorAll('button'))el.type='button';
   for(const el of stage.querySelectorAll('[data-node-id]')){
    const dest=routeMap[el.dataset.nodeId];if(dest){el.dataset.destination=dest;if(el.tagName!=='BUTTON'){el.setAttribute('role','button');el.tabIndex=0}el.setAttribute('aria-label',el.textContent.trim()||model.name(dest));}
   }
-  model.decorate(current,api);
+  model.decorate(frame,api);
   if(!echo){
    section.classList.toggle('quiet',reducedMotion());
-   dressGoal(stage,current,slot==null?null:Number(slot),changed&&!switchesCamera(lastRendered,current)&&!reducedMotion(),model.data,api);
-   cameraView(stage.firstElementChild,current,previous,lastRendered,screenMap["156:13083"],api,reducedMotion());
-   if(stage.querySelector(".run-timer"))model.syncTimer(api);
+   dressGoal(stage,frame,slot==null?null:Number(slot),changed&&!switchesCamera(lastRendered,current)&&!reducedMotion(),model.data,api);
+   cameraView(stage.firstElementChild,frame,previous,lastRendered,screenMap["156:13083"],api,reducedMotion());
+   if(session)model.session(current,api);else if(stage.querySelector(".run-timer"))model.syncTimer(api);
   }
   for(const button of stage.querySelectorAll('button'))if(!button.dataset.appAction&&!button.dataset.destination&&!button.dataset.hold){button.disabled=true;button.tabIndex=-1}
   section.querySelector('.studio-page').textContent=model.name(current);
@@ -101,9 +102,10 @@ export function mountAppStudio(host,key){
  const ro=new ResizeObserver(resize);ro.observe(section.querySelector('.studio-phone'));
  loadDesigns().then(([s,r])=>{if(!active)return;screenMap=s;routeMap=r;model=echo?createEchoApp():createGoalApp();try{const saved=JSON.parse(localStorage.getItem('lisa-interactive-'+key));if(saved?.version===1)model.restore?.(saved.data)}catch{}current=model.home;render();resize();const scenarios=section.querySelector('.studio-scenarios>div');for(const [label,dest]of model.scenarios){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{model.scenario(dest,api);};scenarios.append(b)}note(...model.welcome);
    const demo=new URLSearchParams(location.search).get('demo');
-   if(demo===(echo?'sos':'assistant')||(!echo&&['camera','day'].includes(demo))){
+   if(demo===(echo?'sos':'assistant')||(!echo&&['camera','day','training'].includes(demo))){
     if(echo)model.navigate('33:552',api);
     else if(demo==='day')api.go(model.home);
+    else if(demo==='training')model.navigate('156:13165',api);
     else if(demo==='camera')model.navigate('156:13083',api);
     else api.go('156:15796');
     requestAnimationFrame(()=>section.querySelector('.studio-phone').scrollIntoView({block:'center',behavior:'instant'}));
