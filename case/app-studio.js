@@ -1,9 +1,9 @@
-import {cameraView,switchesCamera} from './goal-camera.js?v=1214smooth';
+import {cameraView,switchesCamera} from './goal-camera.js?v=1214badge';
 import {openGoalSheet} from './goal-sheet.js?v=1214j';
 import {animateEcho,echoOrigin} from './echo-motion.js';
-import {dressGoal} from './goal-motion.js?v=1214smooth';
+import {dressGoal} from './goal-motion.js?v=1214badge';
 import {createEchoApp} from './app-echo.js?v=1214j';
-import {createGoalApp} from './app-goal.js?v=1214smooth';
+import {createGoalApp} from './app-goal.js?v=1214badge';
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let designs;

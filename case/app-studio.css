@@ -241,8 +241,9 @@
 .session-fields input{width:200px;cursor:text;border-radius:20px;background:#ffffff22;color:white;text-align:right;padding:9px 12px;font:inherit;border:0}
 .session-fields input::placeholder{color:#fffb}
 .session-panel:not(:has(.app-range)) .session-more{top:687px;left:50%;right:auto;transform:translateX(-50%)}
-.goal-studio .gd-blur:is([data-node-id="156:13105"],[data-node-id="156:13451"]) [data-name="text44"] img{filter:brightness(0) saturate(100%) invert(13%)}
 .goal-studio .goal-exit{position:absolute;inset:0;transform-origin:0 0;width:430px;height:932px;overflow:hidden;pointer-events:none;z-index:6;font-family:Outfit,Arial,sans-serif}
 .goal-studio .goal-exit .app-artboard{position:relative!important;width:430px!important;height:932px!important;overflow:hidden!important}
 .goal-studio .studio-live{position:relative;overflow:hidden;box-sizing:border-box}
 .goal-studio .note-exit{position:absolute;inset:0;padding:inherit;pointer-events:none;background:inherit;z-index:1}
+.goal-studio .meal-status{position:absolute;top:72px;right:24px;min-width:146px;height:34px;display:grid;place-items:center;background:#d6f76a;color:#242721;border-radius:22px;font:600 12px/1.2 system-ui,sans-serif;pointer-events:none}
+.goal-studio [data-node-id="156:13105"] .meal-status{min-width:133px}
