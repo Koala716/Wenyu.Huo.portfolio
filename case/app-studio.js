@@ -88,7 +88,7 @@ export function mountAppStudio(host,key){
   addCleanup(fn){resources.push(fn)},
   operation(op,el){return model.action(op,api,el)}
  };
- function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused')||model?.data?.settings?.reduced}
+ function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('motion-paused')||Boolean(model?.data?.settings?.reduced)}
  function render(){
   stage.parentElement.querySelector('.goal-exit')?.remove();
   const slot=stage.querySelector('.goal-tabs')?.dataset.slot;

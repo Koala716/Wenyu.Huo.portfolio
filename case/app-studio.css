@@ -247,3 +247,13 @@
 .goal-studio .note-exit{position:absolute;inset:0;padding:inherit;pointer-events:none;background:inherit;z-index:1}
 .goal-studio .meal-status{position:absolute;top:72px;right:24px;min-width:146px;height:34px;display:grid;place-items:center;background:#d6f76a;color:#242721;border-radius:22px;font:600 12px/1.2 system-ui,sans-serif;pointer-events:none}
 .goal-studio [data-node-id="156:13105"] .meal-status{min-width:133px}
+/* Keep the viewfinder fixed and sweep only the beam inside its bounds. */
+@media (prefers-reduced-motion:no-preference){
+ body:not(.motion-paused) .goal-studio:not(.quiet) .studio-stage [data-name="Scan-frame"] img{content:url(assets/goal-scan-corners.svg)}
+ body:not(.motion-paused) .goal-studio:not(.quiet) .studio-stage [data-name="Scan-frame"]::after{
+  content:"";position:absolute;inset:0 2.6%;pointer-events:none;
+  background:linear-gradient(transparent calc(50% - 14px),#d6f76a33 calc(50% - 2px),#d6f76a calc(50% - 1px),#f7ffdb 50%,#d6f76a calc(50% + 1px),#d6f76a33 calc(50% + 2px),transparent calc(50% + 14px));
+  animation:goal-sweep 380ms cubic-bezier(.36,0,.64,1) infinite alternate;
+ }
+}
+@keyframes goal-sweep{from{transform:translateY(-44%)}to{transform:translateY(44%)}}
