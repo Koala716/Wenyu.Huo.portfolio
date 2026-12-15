@@ -195,3 +195,60 @@
 .studio-stage .gd-confirm:focus-visible{outline:none!important}
 .goal-studio .gd-details{overflow-x:hidden;padding-bottom:110px}
 .goal-studio .gd-record h2{font:700 26px/1.4 system-ui,sans-serif;letter-spacing:0}
+
+/* GOAL daily plan — reuse the camera's frosted lens material. */
+.gd-board:has(.gd-meter,.gd-details){
+ --glass:linear-gradient(140deg,#ffffffdb,#f8fbf59c);
+ --rim:inset 0 1px 1px #fffe,inset 0 0 0 1px #ffffff9c,0 5px 16px #2936240b;
+ --lens:blur(14px) saturate(1.22);
+}
+.gd-board:has(.gd-meter,.gd-details)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 77% 38% at 100% 42%,#d6f76a52,transparent),
+ radial-gradient(ellipse 90% 46% at 0 27%,#aabb9c66,transparent),
+ radial-gradient(ellipse 80% 34% at 10% 79%,#c7d6b999,transparent),#f3f4f0;
+}
+.goal-studio .gd-board:has(.gd-meter) .gd-status{background:transparent!important}
+.gd-board .gd-week b,.gd-board .gd-bar button:first-child,.gd-board .gd-cats i,.gd-board .gd-deck button,
+.gd-board .gd-meter~.gd-list,.gd-details :is(.gd-schedule details,.gd-items>div,.gd-macros){
+ backdrop-filter:var(--lens);-webkit-backdrop-filter:var(--lens);
+ box-shadow:var(--rim)
+}
+.gd-board .gd-week div:not(.today) b{background:var(--glass)}
+.gd-board .gd-week .today b{box-shadow:inset 0 1px 1px #ffffff4a,0 4px 9px #222d2424}
+.gd-board .gd-week,.gd-board .gd-today small{color:#52604e}
+.gd-board .gd-week .future{opacity:.78}
+.gd-board .gd-meter{
+ position:relative;isolation:isolate;overflow:hidden;background:#242721;
+ box-shadow:inset 0 1px 1px #ffffff42,0 7px 18px #1e281b22
+}
+.gd-meter::before,.gd-meter::after,.gd-curve::before,.gd-curve::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
+}
+.gd-meter::before{
+ background:url(assets/goal-cover-motion.png) 50% 43%/225px auto no-repeat;
+ filter:invert(1);mix-blend-mode:screen;opacity:.68;mask-image:linear-gradient(90deg,transparent 22%,black 50%,transparent 72%)
+}
+.gd-meter::after{
+ background:linear-gradient(110deg,#242721 7%,transparent 52%,#242721 76%),linear-gradient(0deg,#2427219c,transparent 38%);
+}
+.gd-board .gd-ring{border-radius:50%;background:#151b1640;backdrop-filter:blur(7px)}
+.gd-board .gd-deck button{box-shadow:inset 0 1px 1px #fffd,inset 0 0 0 1px #fff7;background-image:linear-gradient(133deg,#fff5,transparent 62%,#fff1)}
+.gd-board .gd-deck button:nth-child(3){background:linear-gradient(135deg,#ffffff15,transparent 62%),#364331e0}
+.gd-board .gd-deck button:first-child{background-color:#eafab7ad}
+.gd-board .gd-deck button:last-child{background-color:#e4e6e1b8}
+.gd-board .gd-meter~.gd-list,.gd-details :is(.gd-schedule details,.gd-items>div,.gd-macros){
+ background:var(--glass);border-color:#fff9
+}
+.gd-board .gd-meter~.gd-list button+button,.gd-details .gd-macros div+div{border-color:#283a2415}
+.gd-board .gd-curve{overflow:hidden;isolation:isolate}
+.gd-curve::before{background:url(assets/goal-running.webp) center 44%/cover;filter:blur(2px) saturate(.65)}
+.gd-details:has(.gd-items) .gd-curve::before{background-image:url(assets/goal-camera-photo.jpg);background-position:center 46%}
+.gd-curve::after{background:linear-gradient(#222d24,transparent 40%,#20281eda),linear-gradient(90deg,#20281e66,#172016c9 45%,#172016a8 63%,#20281e66)}
+.gd-board .gd-summary small{color:#f3f4f0}
+.gd-details .gd-bar button:first-child{background:#f8fcf5ad;color:#242721}
+.gd-details .gd-bar button:not(:first-child){background-color:#24272190;backdrop-filter:var(--lens)}
+.gd-details .gd-bar button[aria-pressed=true]{background:#d6f76a;box-shadow:inset 0 1px 1px #fffa}
+.gd-details .gd-cats i{background-image:linear-gradient(140deg,#fff6,transparent)!important}
+.gd-details .gd-cats [aria-pressed=true] i{box-shadow:0 0 0 3px #283126,0 0 0 5px #d9f76a,0 6px 15px #1720162e}
+.gd-details .gd-main,.gd-board:has(.gd-meter) .gd-today button{box-shadow:inset 0 1px 1px #fffa,0 4px 12px #34432812}

@@ -1,9 +1,9 @@
 import {mountLanguage} from './echo-language.js?v=1214j';
-import { mountGoalCase } from './goal-case.js?v=1214scan';
+import { mountGoalCase } from './goal-case.js?v=1215glass';
 import { mountCase } from './case-studies.js';
 import { addCaseDepth } from './case-extra.js';
 import { mountLabs } from './motion-labs.js';
-import { mountAppStudio } from './app-studio.js?v=1214scan';
+import { mountAppStudio } from './app-studio.js?v=1215glass';
 import { mountProjectDirection } from './project-directions.js';
 
 const key = new URLSearchParams(location.search).get('project') === 'echo' ? 'echo' : 'goal';
