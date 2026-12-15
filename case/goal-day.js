@@ -63,7 +63,7 @@ drawings.push(
 );
 function art(i){return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">'+drawings[i]+'</svg>'}
 const tones=['#dcf780','#d7e8fd','#fce1c9','#e5ddf9','#ffe8b5','#e2efc9','#ffe0d3','#fae0ed','#fff1d4','#eff6d8','#fff1db','#e7f5dc','#fff1d4','#e9f4d6','#e4effe','#edebff','#ffeed9'];
-function badge(i){return '<i style="background:'+tones[i]+'">'+art(i)+'</i>'}
+function badge(i){return '<i style="--badge:'+tones[i]+';background:var(--badge)">'+art(i)+'</i>'}
 const sections=['运动计划','饮食计划'];
 const head=n=>'<div class="gd-head"><strong>'+sections[n]+'</strong><button data-app-action="'+(n?'diet':'sport')+'">查看详情 <span>›</span></button></div>';
 const stamp='<div class="gd-status"><b>9:41</b><svg width="76" height="16" viewBox="0 0 76 16" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="3" d="M2 12v-2m5 2V8m5 4V6m5 6V3"/><path stroke-width="2" d="M26 6q7-7 14 0m-11 3q4-4 8 0m-5 3h2"/><rect x="50" y="2" width="22" height="12" rx="3"/><rect x="52" y="4" width="18" height="8" rx="1" fill="currentColor"/><path d="M74 7v2"/></svg></div>';

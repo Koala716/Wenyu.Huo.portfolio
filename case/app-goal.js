@@ -1,5 +1,5 @@
 import {showSession,updateClock} from './goal-session.js';
-import {dayLayout,plans,meals,stages,planGuide,preferences,mealHistory} from './goal-day.js?v=1214m2';
+import {dayLayout,plans,meals,stages,planGuide,preferences,mealHistory} from './goal-day.js?v=1215lens';
 const HOME='156:14702',SPORT='156:12876',DIET='156:12994',PROFILE='156:15796',FOOD='156:13105',EDIT='156:13391',FINAL='156:16956',CAMERA='156:13083',PREP='156:13165',TRAIN='156:13201',PAUSE='156:13233',REPLAY='156:13269';
 const labels={
  '20:1201':'个性设置',[HOME]:'首页',[SPORT]:'运动计划',[DIET]:'饮食推荐',[PROFILE]:'个人主页',[CAMERA]:'饮食取景',[FOOD]:'识别结果',[EDIT]:'编辑餐食',[FINAL]:'核对餐食',
