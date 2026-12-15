@@ -1,4 +1,4 @@
-const chapters=[['goal-intro','封面'],['goal-overview','概述'],['goal-market','洞察'],['goal-research','调研'],['goal-targets','目标'],['goal-framework','框架'],['goal-system','规范'],['goal-hierarchy','层级'],['goal-app','原型'],['goal-review','我学到什么']];
+const chapters=[['goal-intro','封面'],['goal-overview','概述'],['goal-market','洞察'],['goal-research','调研'],['goal-targets','目标'],['goal-framework','框架'],['goal-system','规范'],['goal-hierarchy','层级'],['goal-app','原型'],['goal-review','反思']];
 const mark=t=>`<span class="r-label">${t}</span>`;
 const phone=(id,label,extra='')=>`<button class="r-phone ${extra}" data-screen-open="${id}" aria-label="体验：${label}"><img class="r-ppt-image" src="assets/goal-ui/${id.split(':')[1]}.png?v=1215lens" alt="${label} · 交互原型" loading="lazy"></button>`;
 export function mountGoalCase(host){
@@ -19,7 +19,7 @@ export function mountGoalCase(host){
  ['浮层','半屏底部面板覆盖照片，表达一套连续流程。']
  ].map(([t,p])=>`<article><h3>${t}</h3><p>${p}</p></article>`).join('')}</div></section>
  <section id="goal-prototype-intro" data-chapter="高保真模型" class="r-section r-prototype-intro"><div>${mark('LIVE HIGH-FIDELITY MODEL / 高保真模型')}<h2>把界面，<br>变成一次完整体验。</h2></div><div><p>直接操作下方手机，体验真实的页面切换、表单、滑盘、倒计时与确认反馈。每次操作后，右侧同步解释结果与下一步。</p><span class="r-prototype-pill">计划 / 饮食 / 训练 / 身体数据 / AI 调整</span><a class="r-source-link" href="https://www.figma.com/design/snq6TQcdXaDJdQKtuUUh30/" target="_blank" rel="noopener noreferrer">查看 Figma 界面稿</a></div></section><div id="goal-prototype-slot" hidden></div>
- <section id="goal-review" data-chapter="我学到什么" class="r-section r-review r-grid-bg"><div class="r-section-head"><div>${mark('WHAT I LEARNED / GOAL')}<h2>我学到什么</h2></div><p>做 GOAL 时，我最初关心的是怎样帮人排好一天的训练。访谈让我开始追问，如果临时加课，原本的计划只剩半小时能做，用户打开应用时最想知道什么？</p></div>
+ <section id="goal-review" data-chapter="反思" class="r-section r-review r-grid-bg"><div class="r-section-head"><div>${mark('REFLECTION / GOAL')}<h2>反思</h2></div><p>做 GOAL 时，我最初关心的是怎样帮人排好一天的训练。访谈让我开始追问，如果临时加课，原本的计划只剩半小时能做，用户打开应用时最想知道什么？</p></div>
  <div class="r-reflection-cards"><article><span>01　/　RESEARCH</span><h3>追问计划在哪一步被打断</h3><p>34 位同学中有 27 位提到坚持困难。我从访谈里听到了更具体的原因。有人被临时加课打乱节奏，有人担心少做几组会影响效果。我学会了追问上一次中断的经过。</p></article>
  <article><span>02　/　INTERACTION</span><h3>让人看清 AI 改了哪里</h3><p>把 40 分钟改成 30 分钟，只显示总时长很难让人判断方案是否合适。我把哑铃划船从 3 组减到 2 组的变化写进预览，用户看完再决定是否采用。</p></article>
  <article><span>03　/　PROTOTYPING</span><h3>把返回和重试也走一遍</h3><p>我在原型里连续记录同一餐，发现重复提醒背后还显示着旧首页。这个细节让我养成了新习惯，每次改完主流程，再走一遍重复提交、取消和返回。</p></article></div>
