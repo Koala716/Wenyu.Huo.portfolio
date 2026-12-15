@@ -1,4 +1,4 @@
-import {cameraView,switchesCamera} from './goal-camera.js?v=1214badge';
+import {cameraView,switchesCamera} from './goal-camera.js?v=1215tray';
 import {openGoalSheet} from './goal-sheet.js?v=1214j';
 import {animateEcho,echoOrigin} from './echo-motion.js';
 import {dressGoal} from './goal-motion.js?v=1214badge';

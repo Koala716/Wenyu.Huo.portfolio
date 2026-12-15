@@ -3,13 +3,15 @@ const sport=id=>id==='156:13165'||id==='156:13513';
 export const switchesCamera=(a,b)=>a===food&&sport(b)||sport(a)&&b===food;
 const photo='assets/goal-running.webp';
 const timing={duration:440,easing:'cubic-bezier(.22,.74,.24,1)'};
+const fade={duration:440,easing:'cubic-bezier(.4,0,.6,1)'};
 function tray(board,leaving){
  const group=board.querySelector('[data-name="Camera-controls"]');
  if(!group)return;
  // Animate the frosted glass and its scale, leaving the common shutter aligned.
  for(const node of group.children){
   if(parseInt(node.dataset.nodeId?.split(':')[1])>=18118)break;
-  node.animate([{translate:'0 0',opacity:1},{translate:'0 226px',opacity:0}],{...timing,direction:leaving?'normal':'reverse'});
+  const shown={translate:'0 0',opacity:1},hidden={translate:'0 226px',opacity:0};
+  node.animate(leaving?[shown,hidden]:[hidden,shown],fade);
  }
 }
 export function cameraView(board,id,previous,last,markup,api,reduce){
@@ -22,7 +24,16 @@ export function cameraView(board,id,previous,last,markup,api,reduce){
  }
  if(id===food){
   const preload=new Image();preload.src=photo;
-  if(change)tray(board,false);
+  if(change){
+   const photoLayer=previous.querySelector('.run-photo');
+   if(photoLayer){
+    board.querySelector('[data-name="Status-bar"]').before(photoLayer);
+    photoLayer.animate([{opacity:1},{opacity:0}],{...fade,fill:'forwards'}).onfinish=()=>photoLayer.remove();
+   }
+   const corners=board.querySelector('[data-name="Framing-corners"]');
+   corners.animate([{transform:'translateY(22px) scaleY(1.26)'},{transform:'none'}],timing);
+   tray(board,false);
+  }
   return;
  }
  const template=document.createElement('template');
@@ -71,8 +82,12 @@ export function cameraView(board,id,previous,last,markup,api,reduce){
   const group=previous.querySelector('[data-name="Camera-controls"]');
   for(const el of [...group.children])if(parseInt(el.dataset.nodeId?.split(':')[1])>=18118)el.remove();
   layer.append(group);board.append(layer);tray(layer,true);
-  layer.animate([{opacity:1},{opacity:1}],timing).onfinish=()=>layer.remove();
-  image.animate([{opacity:.25},{opacity:1}],{duration:320});
+  layer.animate([{opacity:1},{opacity:1}],fade).onfinish=()=>layer.remove();
+  const meal=previous.querySelector('[data-name="Food-photo"]');
+  if(meal){
+   image.after(meal);
+   meal.animate([{opacity:1},{opacity:0}],{...fade,fill:'forwards'}).onfinish=()=>meal.remove();
+  }
   timer.animate([{opacity:0,translate:'0 15px'},{opacity:1,translate:'0 0'}],{...timing,delay:130,fill:'backwards'});
   corners.animate([{transform:'none'},{transform:'translateY(22px) scaleY(1.26)'}],timing);
  }
